@@ -24,28 +24,28 @@
         "valid_fraction": 0.312275,
         "median_mag": 0.9661839503749183,
         "p95_mag": 2.478128584723594,
-        "seconds": 0.001,
+        "seconds": 0.002,
         "epe": 0.34238565386153175
       },
       "sphere_21x21": {
         "valid_fraction": 0.433925,
         "median_mag": 0.9041660953440056,
         "p95_mag": 2.469892793813424,
-        "seconds": 0.001,
+        "seconds": 0.002,
         "epe": 0.37616123252906014
       },
       "corridor_15x15": {
         "valid_fraction": 0.516143798828125,
         "median_mag": 2.652680743198645,
         "p95_mag": 6.468900258004181,
-        "seconds": 0.003,
+        "seconds": 0.005,
         "epe": null
       },
       "corridor_21x21": {
         "valid_fraction": 0.7076873779296875,
         "median_mag": 2.697730134499805,
         "p95_mag": 6.0376753405332515,
-        "seconds": 0.003,
+        "seconds": 0.005,
         "epe": null
       }
     },
@@ -89,70 +89,70 @@
         "valid_fraction": 0.0054,
         "median_mag": 0.3738843682132602,
         "p95_mag": 0.6497348089919622,
-        "seconds": 0.001,
+        "seconds": 0.002,
         "epe": 0.1880090394300842
       },
       "sphere_9x9": {
         "valid_fraction": 0.080325,
         "median_mag": 0.47794126729149794,
         "p95_mag": 2.1365290336258473,
-        "seconds": 0.001,
+        "seconds": 0.002,
         "epe": 0.421587060663084
       },
       "sphere_15x15": {
         "valid_fraction": 0.312275,
         "median_mag": 0.9661839503749183,
         "p95_mag": 2.478128584723594,
-        "seconds": 0.001,
+        "seconds": 0.002,
         "epe": 0.34238565386153175
       },
       "sphere_21x21": {
         "valid_fraction": 0.433925,
         "median_mag": 0.9041660953440056,
         "p95_mag": 2.469892793813424,
-        "seconds": 0.001,
+        "seconds": 0.002,
         "epe": 0.37616123252906014
       },
       "sphere_31x31": {
         "valid_fraction": 0.517625,
         "median_mag": 0.55834032645333,
         "p95_mag": 2.2857728950426734,
-        "seconds": 0.001,
+        "seconds": 0.002,
         "epe": 0.524097092242391
       },
       "corridor_5x5": {
         "valid_fraction": 0.06536865234375,
         "median_mag": 2.473108298635762,
         "p95_mag": 6.0625870113951335,
-        "seconds": 0.003,
+        "seconds": 0.005,
         "epe": null
       },
       "corridor_9x9": {
         "valid_fraction": 0.25408935546875,
         "median_mag": 2.583467562737539,
         "p95_mag": 6.660989202306132,
-        "seconds": 0.003,
+        "seconds": 0.005,
         "epe": null
       },
       "corridor_15x15": {
         "valid_fraction": 0.516143798828125,
         "median_mag": 2.652680743198645,
         "p95_mag": 6.468900258004181,
-        "seconds": 0.003,
+        "seconds": 0.005,
         "epe": null
       },
       "corridor_21x21": {
         "valid_fraction": 0.7076873779296875,
         "median_mag": 2.697730134499805,
         "p95_mag": 6.0376753405332515,
-        "seconds": 0.003,
+        "seconds": 0.005,
         "epe": null
       },
       "corridor_31x31": {
         "valid_fraction": 0.896514892578125,
         "median_mag": 2.7307151288472005,
         "p95_mag": 5.623645707356723,
-        "seconds": 0.003,
+        "seconds": 0.005,
         "epe": null
       }
     }
@@ -163,21 +163,21 @@
         "valid_fraction": 1.0,
         "median_mag": 1.0238001529250012,
         "p95_mag": 1.0258343011347244,
-        "seconds": 0.175,
+        "seconds": 0.263,
         "epe": null
       },
       "sphere": {
         "valid_fraction": 1.0,
         "median_mag": 0.19146355648180574,
         "p95_mag": 0.19308532604845974,
-        "seconds": 0.651,
+        "seconds": 0.978,
         "epe": 1.5355985519156163
       },
       "corridor": {
         "valid_fraction": 1.0,
         "median_mag": 0.37965920948082793,
         "p95_mag": 0.4888676560293668,
-        "seconds": 1.22,
+        "seconds": 1.809,
         "epe": null
       }
     },
@@ -186,21 +186,21 @@
         "valid_fraction": 1.0,
         "median_mag": 1.2126558254698514,
         "p95_mag": 1.835614742369406,
-        "seconds": 0.013,
+        "seconds": 0.02,
         "epe": null
       },
       "sphere": {
         "valid_fraction": 1.0,
         "median_mag": 0.47358674385022037,
         "p95_mag": 2.2669114513103024,
-        "seconds": 0.179,
+        "seconds": 0.269,
         "epe": 0.14675209729597705
       },
       "corridor": {
         "valid_fraction": 1.0,
         "median_mag": 2.0791979045525437,
         "p95_mag": 8.593534798927733,
-        "seconds": 0.151,
+        "seconds": 0.224,
         "epe": null
       }
     },
@@ -209,126 +209,126 @@
         "valid_fraction": 1.0,
         "median_mag": 1.2267655135372626,
         "p95_mag": 2.1240259707476166,
-        "seconds": 0.014,
+        "seconds": 0.022,
         "epe": null
       },
       "synth_lam0.001": {
         "valid_fraction": 1.0,
         "median_mag": 1.2126558254698514,
         "p95_mag": 1.835614742369406,
-        "seconds": 0.013,
+        "seconds": 0.02,
         "epe": null
       },
       "synth_lam0.01": {
         "valid_fraction": 1.0,
         "median_mag": 1.1822428227995712,
         "p95_mag": 1.6931487649224968,
-        "seconds": 0.025,
+        "seconds": 0.038,
         "epe": null
       },
       "synth_lam0.1": {
         "valid_fraction": 1.0,
         "median_mag": 1.1429126491618284,
         "p95_mag": 1.5433925838731908,
-        "seconds": 0.062,
+        "seconds": 0.093,
         "epe": null
       },
       "synth_lam1": {
         "valid_fraction": 1.0,
         "median_mag": 1.0517990499960006,
         "p95_mag": 1.234839668011095,
-        "seconds": 0.13,
+        "seconds": 0.195,
         "epe": null
       },
       "synth_lam150": {
         "valid_fraction": 1.0,
         "median_mag": 1.0238001529250012,
         "p95_mag": 1.0258343011347244,
-        "seconds": 0.174,
+        "seconds": 0.262,
         "epe": null
       },
       "sphere_lam0.0001": {
         "valid_fraction": 1.0,
         "median_mag": 0.36456957327155526,
         "p95_mag": 2.3266337313874694,
-        "seconds": 0.206,
+        "seconds": 0.309,
         "epe": 0.13300300907734514
       },
       "sphere_lam0.001": {
         "valid_fraction": 1.0,
         "median_mag": 0.47358674385022037,
         "p95_mag": 2.2669114513103024,
-        "seconds": 0.18,
+        "seconds": 0.269,
         "epe": 0.14675209729597705
       },
       "sphere_lam0.01": {
         "valid_fraction": 1.0,
         "median_mag": 0.7209048214927019,
         "p95_mag": 2.020383531291131,
-        "seconds": 0.252,
+        "seconds": 0.378,
         "epe": 0.3106541496164876
       },
       "sphere_lam0.1": {
         "valid_fraction": 1.0,
         "median_mag": 0.5878919750889214,
         "p95_mag": 1.2309214581574635,
-        "seconds": 0.331,
+        "seconds": 0.499,
         "epe": 0.8403413984536401
       },
       "sphere_lam1": {
         "valid_fraction": 1.0,
         "median_mag": 0.30256449571312016,
         "p95_mag": 0.4406070526744405,
-        "seconds": 0.429,
+        "seconds": 0.648,
         "epe": 1.3582176336443748
       },
       "sphere_lam150": {
         "valid_fraction": 1.0,
         "median_mag": 0.19146355648180574,
         "p95_mag": 0.19308532604845974,
-        "seconds": 0.649,
+        "seconds": 0.974,
         "epe": 1.5355985519156163
       },
       "corridor_lam0.0001": {
         "valid_fraction": 1.0,
         "median_mag": 2.684525792788657,
         "p95_mag": 16.48376090358708,
-        "seconds": 0.251,
+        "seconds": 0.373,
         "epe": null
       },
       "corridor_lam0.001": {
         "valid_fraction": 1.0,
         "median_mag": 2.0791979045525437,
         "p95_mag": 8.593534798927733,
-        "seconds": 0.149,
+        "seconds": 0.224,
         "epe": null
       },
       "corridor_lam0.01": {
         "valid_fraction": 1.0,
         "median_mag": 2.3176685272218207,
         "p95_mag": 4.802635150282604,
-        "seconds": 0.205,
+        "seconds": 0.307,
         "epe": null
       },
       "corridor_lam0.1": {
         "valid_fraction": 1.0,
         "median_mag": 2.220844164934838,
         "p95_mag": 3.797339893653632,
-        "seconds": 0.346,
+        "seconds": 0.523,
         "epe": null
       },
       "corridor_lam1": {
         "valid_fraction": 1.0,
         "median_mag": 1.6667848344504368,
         "p95_mag": 2.9082783576394062,
-        "seconds": 0.586,
+        "seconds": 0.864,
         "epe": null
       },
       "corridor_lam150": {
         "valid_fraction": 1.0,
         "median_mag": 0.37965920948082793,
         "p95_mag": 0.4888676560293668,
-        "seconds": 1.203,
+        "seconds": 1.808,
         "epe": null
       }
     },
