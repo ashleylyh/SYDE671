@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SYDE 671 A5</title>
+<meta name="description" content="SYDE 671 Assignment 5: Lucas-Kanade and Horn-Schunck optical flow on the synth, sphere and corridor sequences.">
+<style>
+:root {
+  --bg: #ffffff; --surface: #ffffff; --fg: #1a2233; --muted: #5a6475; --border: #dde3ec;
+  --accent: #1f3a68; --accent-soft: #e8edf5; --ok: #2f6f4e; --ok-soft: #e4f1ea; --warn-soft: #fbf1d9;
+  --fail-soft: #f8e6e4;
+  --shadow: 0 1px 2px rgba(20, 30, 55, .06), 0 4px 16px rgba(20, 30, 55, .07);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16.5px/1.65 var(--sans); }
+a { color: var(--accent); }
+img { max-width: 100%; height: auto; display: block; }
+
+.hero { padding: 72px 16px 48px; text-align: center; border-bottom: 1px solid var(--border);
+  background: var(--bg); }
+.hero .kicker { font: 600 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.hero h1 { font: 600 clamp(32px, 5vw, 54px)/1.1 var(--serif); margin: 14px auto 12px; max-width: 900px; }
+.hero p { color: var(--muted); max-width: 680px; margin: 0 auto; }
+.hero .byline { font: 500 17px/1.4 var(--sans); color: var(--muted); margin: 0 auto 4px; }
+.hero .back { position: absolute; left: 16px; top: 16px; font-size: 14px; text-decoration: none; }
+.hero-strip { display: flex; gap: 8px; justify-content: center; margin: 32px auto 0; max-width: 980px; }
+.hero-strip span { width: 25%; aspect-ratio: 1; overflow: hidden; border-radius: 6px; box-shadow: var(--shadow); }
+.hero-strip img { width: 100%; height: 100%; object-fit: cover; }
+
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 40px 24px 96px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; max-height: calc(100vh - 48px); overflow: auto; }
+nav.toc b { display: block; font: 600 12px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 18px 0 6px; }
+nav.toc a { display: block; color: var(--fg); text-decoration: none; padding: 3px 0 3px 10px; border-left: 2px solid var(--border); }
+nav.toc a:hover, nav.toc a.active { border-left-color: var(--accent); color: var(--accent); }
+main { min-width: 0; }
+
+h2 { font: 600 32px/1.2 var(--serif); margin: 72px 0 8px; padding-top: 8px; }
+h2 .part { display: block; font: 600 13px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+h3 { font: 600 23px/1.3 var(--serif); margin: 52px 0 10px; scroll-margin-top: 16px; }
+h4 { font: 600 17px/1.3 var(--sans); margin: 28px 0 6px; }
+section > h2:first-child { margin-top: 0; }
+p, li { max-width: 76ch; }
+.lead { font-size: 18px; color: var(--muted); max-width: 72ch; }
+.mono, code { font-family: var(--mono); font-size: .88em; }
+code { background: var(--accent-soft); padding: 1px 5px; border-radius: 4px; }
+pre.code { background: var(--accent-soft); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px;
+  margin: 14px 0; overflow-x: auto; font-size: 13.5px; line-height: 1.5; }
+pre.code code { background: none; padding: 0; font-size: inherit; }
+
+.callout { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  border-radius: 8px; padding: 14px 18px; margin: 20px 0; max-width: 80ch; box-shadow: var(--shadow); }
+.callout.ok { border-left-color: var(--ok); }
+.callout p { margin: 6px 0; }
+.formula { font: 15px var(--mono); background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 12px 16px; margin: 14px 0; overflow-x: auto; max-width: 80ch; white-space: pre; }
+.steps { counter-reset: step; list-style: none; padding: 0; max-width: 80ch; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 12px 44px; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: 1px; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--accent); color: #fff; font: 600 14px/28px var(--sans); text-align: center; }
+/* bullet lists inside a step are plain bullets, not numbered steps */
+.steps li li { counter-increment: none; padding: 0 0 4px; }
+.steps li li::before { content: none; }
+.steps ul { list-style: disc; padding-left: 20px; margin: 6px 0; }
+
+figure { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); }
+figure a { display: block; }
+figcaption { padding: 10px 12px; font-size: 14px; color: var(--muted); }
+figcaption b { color: var(--fg); margin-right: 6px; }
+figcaption .mono { display: block; }
+figure.plain a { background: #fff; }
+figure.plain img { width: 100%; }
+figure.result { max-width: 520px; margin: 0 auto; }
+.wide { margin: 20px 0; }
+.grid-2, .grid-3, .grid-4, .gallery { display: grid; gap: 16px; margin: 20px 0; align-items: start; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gallery { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.gallery.big { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.pair > div > p { font-size: 15.5px; margin: 12px 2px 0; }
+.sources { font-size: 13px; color: var(--muted); margin-top: 28px; }
+
+.table-wrap { overflow-x: auto; margin: 16px 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: var(--shadow); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 7px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-weight: 600; background: var(--accent-soft); position: sticky; top: 0; }
+tbody tr:last-child td { border-bottom: none; }
+td { font-family: var(--mono); font-size: 13px; }
+td:first-child { font-family: var(--sans); font-weight: 600; }
+
+details { margin: 16px 0; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+details > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+details > div { padding: 0 16px 16px; }
+details .gallery { margin-top: 0; }
+
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; margin: 20px 0; align-items: start; }
+.compare-frame { position: relative; line-height: 0; }
+.compare-frame img { width: 100%; }   /* small images (Taj Mahal, 300 px) are scaled up like the overlay */
+.compare-frame img.after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  clip-path: inset(0 0 0 var(--pos)); }
+.compare-frame::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; background: #fff; box-shadow: 0 0 4px rgba(0,0,0,.5); pointer-events: none; }
+.compare-frame input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+.tag { position: absolute; top: 8px; font: 600 11px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #fff;
+  background: rgba(0,0,0,.55); padding: 5px 7px; border-radius: 4px; pointer-events: none; }
+.tag-l { left: 8px; } .tag-r { right: 8px; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin: 24px 0; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; box-shadow: var(--shadow); }
+.stat .num { font: 600 28px/1.1 var(--serif); color: var(--accent); }
+.stat .lbl { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; text-align: center; padding: 28px 16px; }
+
+@media (max-width: 1000px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 24px 16px 64px; }
+  nav.toc { display: none; }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding-top: 56px; }
+  h2 { font-size: 27px; }
+}
+.print-only, .print-img { display: none; }
+@page { margin: 12mm; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 10.5pt; background: #fff; color: #000; }
+  .hero { background: none; padding: 8px 0 20px; }
+  .hero .back, nav.toc, .compare-frame input { display: none; }
+  .print-only { display: inline; }
+  .print-img { display: block; }
+  .screen-only { display: none; }
+  .layout { display: block; padding: 0; }
+  h2 { margin-top: 36px; } h3 { margin-top: 28px; }
+  figure, .table-wrap, .callout, .stat { box-shadow: none; break-inside: avoid; }
+  h2, h3, h4 { break-after: avoid; }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .compare-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .table-wrap { overflow: visible; }
+  th, td { padding: 3px 6px; font-size: 8.5pt; }
+  th { position: static; white-space: normal; }
+  .formula, pre.code { white-space: pre-wrap; }
+  .compare-frame img.after { position: static; clip-path: none; }
+  .compare-frame { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .compare-frame::after { display: none; }
+  /* never split an equation, a pair's system, a numbered step or a table row across pages */
+  .math { overflow: visible; }
+  .math, .keep, .steps li, tr { break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+/* Typeset math (KaTeX): display equations scroll sideways instead of overflowing on narrow screens */
+.math { overflow-x: auto; overflow-y: hidden; margin: 14px 0; padding: 4px 0; }
+.math .katex-display { margin: 0; }
+.math .katex { font-size: 1.05em; }
+td .katex { font-size: 0.95em; }
+.code-block { margin: 18px 0; max-width: 100%; }
+.code-label { font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.code-label span { font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: .08em; margin-right: 8px; }
+.code-label code { background: none; padding: 0; }
+.code-block pre.code { margin-top: 0; max-height: none; }
+.hero-strip span { aspect-ratio: 4 / 3; background: #fff; }
+.hero-strip img { object-fit: contain; }
+table.checklist td { font-family: var(--sans); font-size: 14px; white-space: normal; }
+table.checklist td:first-child { white-space: nowrap; }
+.grid-3 figure img, .grid-2 figure img { width: 100%; }
+/* A5 additions */
+.callout.todo { border-left-color: #b7791f; background: var(--warn-soft); }
+.callout.todo p:first-child::before { content: "To write · "; font-weight: 600; color: #8a5a12; }
+.hero-strip span { width: 22%; }
+td.num { text-align: right; }
+tr.chosen td { background: var(--ok-soft); }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\(', right: '\\)', display: false}]})"></script>
+</head>
+<body>
+
+<header class="hero">
+  <a class="back" href="../">&larr; All assignments</a>
+  <div class="kicker">SYDE 671 · Introduction to Computer Vision / Advanced Image Processing</div>
+  <h1>Assignment 5: Optical Flow</h1>
+  <div class="byline">Ashley Li</div>
+  <div class="hero-strip">
+    <span><img src="results/images/frames/synth_1.png" alt="Synth frame 000: random texture"></span>
+    <span><img src="results/images/frames/sphere_1.png" alt="Sphere frame 0: rotating textured sphere"></span>
+    <span><img src="results/images/frames/corridor_1.png" alt="Corridor frame 000: Oxford corridor"></span>
+    <span><img src="results/images/sphere_gt.png" alt="Ground-truth flow of the sphere"></span>
+  </div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <b>Overview</b>
+  <a href="#deliverables">Deliverables</a>
+  <a href="#data">Data and preprocessing</a>
+  <a href="#derivatives">Image derivatives</a>
+  <b>A · Lucas–Kanade</b>
+  <a href="#lk-method">Method</a>
+  <a href="#lk-code">Implementation</a>
+  <a href="#lk-plots">Quiver plots</a>
+  <a href="#lk-settings">Modifications and threshold</a>
+  <a href="#lk-works">Does it work well?</a>
+  <a href="#lk-window">Small vs. large window</a>
+  <b>B · Horn–Schunck</b>
+  <a href="#hs-method">Method</a>
+  <a href="#hs-code">Implementation</a>
+  <a href="#hs-plots">Quiver plots</a>
+  <a href="#hs-settings">Modifications and λ</a>
+  <a href="#hs-works">Does it work well?</a>
+  <a href="#hs-lambda">Small vs. large λ</a>
+  <b>Summary</b>
+  <a href="#compare">LK vs. Horn–Schunck</a>
+</nav>
+
+<main>
+
+<!-- ================================================================ OVERVIEW -->
+<section id="overview">
+<h2 id="deliverables"><span class="part">Overview</span>Deliverables</h2>
+<p class="lead">Compute the optical flow \((u, v)\) between two frames with the single-scale Lucas–Kanade method (Part A)
+and with Horn–Schunck (Part B), on a synthetic texture, a rotating sphere and a corridor at Oxford.</p>
+<div class="table-wrap"><table class="checklist">
+<thead><tr><th>Part</th><th>Required</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>A code</td><td>optical_flow(I1, I2, windowSize) with the eigenvalue threshold</td><td><a href="#lk-code">A · Implementation</a></td></tr>
+<tr><td>A plots</td><td>6 quiver plots: synth 9×9, 15×15; sphere 15×15, 21×21; corridor 15×15, 21×21</td><td><a href="#lk-plots">A · Quiver plots</a></td></tr>
+<tr><td>A report</td><td>modifications and threshold used; why \(A^\top A\) needs rank 2</td><td><a href="#lk-settings">A · Modifications</a></td></tr>
+<tr><td>A report</td><td>does it work well? If not, why?</td><td><a href="#lk-works">A · Does it work well?</a></td></tr>
+<tr><td>A report</td><td>small vs. large window tradeoffs</td><td><a href="#lk-window">A · Window size</a></td></tr>
+<tr><td>B code</td><td>Horn–Schunck minimising the given energy</td><td><a href="#hs-code">B · Implementation</a></td></tr>
+<tr><td>B plots</td><td>quiver plots for the same three pairs (λ = 150 and tuned)</td><td><a href="#hs-plots">B · Quiver plots</a></td></tr>
+<tr><td>B report</td><td>modifications and λ used</td><td><a href="#hs-settings">B · Modifications</a></td></tr>
+<tr><td>B report</td><td>does it work well? If not, why?</td><td><a href="#hs-works">B · Does it work well?</a></td></tr>
+<tr><td>B report</td><td>small vs. large λ tradeoffs</td><td><a href="#hs-lambda">B · λ</a></td></tr>
+</tbody></table></div>
+
+<h3 id="data">Data and preprocessing</h3>
+<p>As required, every frame is converted to grayscale (sphere: \(0.299R + 0.587G + 0.114B\)) and scaled to
+\([0, 1]\) by the file's maximum value (65535 for the 16-bit corridor frames).</p>
+<div class="grid-3">
+  <figure class="plain"><a href="results/images/frames/synth_1.png" target="_blank" rel="noopener"><img src="results/images/frames/synth_1.png" alt="Synth frame 000"></a><figcaption><b>Synth</b> synth_000 → synth_001 · 128 × 128</figcaption></figure>
+  <figure class="plain"><a href="results/images/frames/sphere_1.png" target="_blank" rel="noopener"><img src="results/images/frames/sphere_1.png" alt="Sphere frame 0"></a><figcaption><b>Sphere</b> sphere.0 → sphere.1 · 200 × 200, RGB</figcaption></figure>
+  <figure class="plain"><a href="results/images/frames/corridor_1.png" target="_blank" rel="noopener"><img src="results/images/frames/corridor_1.png" alt="Corridor frame 000"></a><figcaption><b>Corridor</b> bt.000 → bt.001 · 256 × 256, 16-bit</figcaption></figure>
+</div>
+<p><b>Reading the quiver plots.</b> Arrows are drawn on the first frame, on a grid, and point where pixels move
+(x right, y down). Arrow length is scaled by the factor in the bottom-left corner; plots that are compared directly
+share one factor. White-washed pixels are where Lucas–Kanade computed no flow.</p>
+
+<h3 id="derivatives">Image derivatives</h3>
+<p>Baseline: \(I_x, I_y\) by central differences \((I[x{+}1] - I[x{-}1])/2\) on \(I_1\), and \(I_t = I_2 - I_1\).
+Three changes were tested, alone and combined:</p>
+<ul>
+  <li><b>Blur:</b> Gaussian blur of width σ on both frames.</li>
+  <li><b>Frame average:</b> \(I_x, I_y\) from \((I_1 + I_2)/2\), so they refer to the same moment as \(I_t\)
+      (halfway between the frames).</li>
+  <li><b>Sobel:</b> Sobel filter ÷ 8, a central difference smoothed by \([1, 2, 1]/4\) across it.</li>
+</ul>
+<p>Scores: sphere endpoint error against the ground truth (LK 15 × 15, HS λ = 10⁻³); share of synth pixels where LK
+(9 × 9) computes a flow; corridor warp error \(|I_2(x{+}u, y{+}v) - I_1(x, y)|\), since it has no ground truth.
+Best values are bold; the highlighted row is used for all results on this page.</p>
+<!-- generated:study start -->
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Sphere LK error (px)</th><th>Sphere HS error (px)</th><th>Synth LK coverage</th><th>Corridor LK warp error</th><th>Corridor HS warp error</th></tr></thead>
+<tbody>
+<tr><td>Baseline</td><td class="num">0.462</td><td class="num">0.293</td><td class="num"><b>100%</b></td><td class="num">0.0706</td><td class="num">0.0483</td></tr>
+<tr><td>Sobel</td><td class="num">0.394</td><td class="num">0.243</td><td class="num">99%</td><td class="num">0.0712</td><td class="num">0.0478</td></tr>
+<tr><td>Frame average</td><td class="num">0.420</td><td class="num">0.208</td><td class="num">98%</td><td class="num">0.0561</td><td class="num">0.0358</td></tr>
+<tr><td>Blur σ = 0.5</td><td class="num">0.417</td><td class="num">0.253</td><td class="num">99%</td><td class="num">0.0700</td><td class="num">0.0472</td></tr>
+<tr><td>Frame average + Sobel</td><td class="num">0.353</td><td class="num">0.159</td><td class="num">96%</td><td class="num">0.0561</td><td class="num">0.0358</td></tr>
+<tr class="chosen"><td>Blur σ = 0.5 + frame average + Sobel (used)</td><td class="num">0.342</td><td class="num">0.147</td><td class="num">89%</td><td class="num">0.0537</td><td class="num">0.0346</td></tr>
+<tr><td>Blur σ = 1 + frame average + Sobel</td><td class="num"><b>0.327</b></td><td class="num"><b>0.140</b></td><td class="num">47%</td><td class="num"><b>0.0465</b></td><td class="num"><b>0.0330</b></td></tr>
+</tbody></table></div>
+<!-- generated:study end -->
+<ul>
+  <li>Every change lowers the sphere error, and combining them helps most.</li>
+  <li>Blur and Sobel reduce noise, but they also lower the gradients, so fewer pixels pass LK's fixed threshold
+      (synth coverage 47 % at σ = 1).</li>
+  <li><b>Chosen:</b> σ = 0.5 + frame average + Sobel, the lowest sphere error that keeps synth coverage near 90 %.</li>
+</ul>
+</section>
+
+<!-- ================================================================ PART A -->
+<section id="partA">
+<h2><span class="part">Part A</span>Single-scale Lucas–Kanade optical flow</h2>
+<p class="lead">Find, for each pixel, the motion \((u, v)\) that minimises the sum-squared error of the brightness
+constancy equations \(I_x u + I_y v + I_t = 0\) over the pixels of a window centred on it.</p>
+
+<h3 id="lk-method">Method</h3>
+<p>Each pixel \(q_i\) of the \(w \times h\) window gives one equation \(I_x(q_i)\,u + I_y(q_i)\,v = -I_t(q_i)\), i.e.
+\(A\,[u\ v]^\top = \mathbf{b}\). The least-squares solution satisfies the normal equations</p>
+<div class="math">$$\underbrace{\begin{pmatrix} \sum I_x^2 & \sum I_x I_y \\ \sum I_x I_y & \sum I_y^2 \end{pmatrix}}_{A^\top A}
+\begin{pmatrix} u \\ v \end{pmatrix} = -\begin{pmatrix} \sum I_x I_t \\ \sum I_y I_t \end{pmatrix}$$</div>
+<ul>
+  <li>The window sums are computed at every pixel with a box filter (cut off at the image border).</li>
+  <li>Where the smallest eigenvalue of \(A^\top A\) is below τ = 0.01, no flow is computed; elsewhere the 2 × 2 system
+      is solved directly.</li>
+</ul>
+
+<h3 id="lk-code">Implementation</h3>
+<!-- code:start derivatives -->
+<div class="code-block"><div class="code-label"><span>Code · A, B</span><code>src/flow/derivatives.py</code> · <code>image_derivatives()</code></div><pre class="code"><code>def image_derivatives(I1, I2, smooth_sigma=SMOOTH_SIGMA, average_frames=AVERAGE_FRAMES, kernel=KERNEL):
+    """Return Ix, Iy, It (each H x W) for grayscale frames I1, I2 in [0, 1]."""
+    I1 = np.asarray(I1, dtype=np.float64)
+    I2 = np.asarray(I2, dtype=np.float64)
+
+    # 1. Optional blur of both frames: less noise, and the linear approximation holds for larger motion.
+    if smooth_sigma &gt; 0:
+        I1 = gaussian_filter(I1, smooth_sigma, mode="nearest")
+        I2 = gaussian_filter(I2, smooth_sigma, mode="nearest")
+
+    # 2. It = I2 - I1 estimates the derivative halfway between the frames; the frame average
+    #    puts Ix, Iy at the same moment.
+    I = 0.5 * (I1 + I2) if average_frames else I1
+
+    # 3. Spatial derivatives (axis 1 = x, axis 0 = y), both in intensity per pixel.
+    if kernel == "central":                 # (I[x+1] - I[x-1]) / 2
+        Ix = np.gradient(I, axis=1)
+        Iy = np.gradient(I, axis=0)
+    elif kernel == "sobel":                 # Sobel / 8: central difference, smoothed by [1, 2, 1] / 4 across it
+        diff, smooth = np.array([-0.5, 0.0, 0.5]), np.array([0.25, 0.5, 0.25])
+        Ix = correlate1d(correlate1d(I, diff, axis=1, mode="nearest"), smooth, axis=0, mode="nearest")
+        Iy = correlate1d(correlate1d(I, diff, axis=0, mode="nearest"), smooth, axis=1, mode="nearest")
+    else:
+        raise ValueError(f"unknown kernel {kernel!r}")
+
+    It = I2 - I1
+    return Ix, Iy, It</code></pre></div>
+<!-- code:end -->
+<!-- code:start lk -->
+<div class="code-block"><div class="code-label"><span>Code · A</span><code>src/flow/lucas_kanade.py</code> · <code>optical_flow()</code></div><pre class="code"><code>def optical_flow(I1, I2, windowSize, threshold=THRESHOLD, deriv_opts=None):
+    """[u, v] = optical_flow(I1, I2, windowSize), windowSize = (width, height).
+
+    u, v are NaN where the smallest eigenvalue of A^T A is below the threshold.
+    deriv_opts optionally overrides the image_derivatives settings.
+    """
+    Ix, Iy, It = image_derivatives(I1, I2, **(deriv_opts or {}))
+    w, h = windowSize
+
+    # Window sums at every pixel (box filter x area; zero padding, so border windows sum only in-image pixels)
+    def window_sum(a):
+        return uniform_filter(a, size=(h, w), mode="constant") * (w * h)
+
+    Sxx, Sxy, Syy = window_sum(Ix * Ix), window_sum(Ix * Iy), window_sum(Iy * Iy)
+    Sxt, Syt = window_sum(Ix * It), window_sum(Iy * It)
+
+    # Normal equations: [[Sxx, Sxy], [Sxy, Syy]] [u, v]^T = -[Sxt, Syt]^T
+    lambda_min = 0.5 * (Sxx + Syy) - np.sqrt((0.5 * (Sxx - Syy)) ** 2 + Sxy ** 2)
+    valid = lambda_min &gt;= threshold
+
+    det = np.where(valid, Sxx * Syy - Sxy ** 2, 1.0)    # det &gt;= threshold^2 where valid
+    u = np.where(valid, (-Syy * Sxt + Sxy * Syt) / det, np.nan)
+    v = np.where(valid, (Sxy * Sxt - Sxx * Syt) / det, np.nan)
+    return u, v</code></pre></div>
+<!-- code:end -->
+
+<h3 id="lk-plots">Quiver plots</h3>
+<p>The six required runs, τ = 0.01. <em>Valid pixels</em>: where flow is computed. <em>Error vs GT</em>: mean endpoint
+error on the sphere's moving pixels where flow is computed (synth and corridor have no ground truth).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Pair</th><th>Window</th><th>Valid pixels</th><th>Median |flow| (px)</th><th>95th pct |flow| (px)</th><th>Error vs GT (px)</th><th>Time (s)</th></tr></thead>
+<tbody>
+<tr><td>Synth</td><td>9 × 9</td><td class="num" data-k="lk.runs.synth_9x9.valid_fraction" data-f="pct">88.7%</td><td class="num" data-k="lk.runs.synth_9x9.median_mag">1.17</td><td class="num" data-k="lk.runs.synth_9x9.p95_mag">1.69</td><td class="num" data-k="lk.runs.synth_9x9.epe">—</td><td class="num" data-k="lk.runs.synth_9x9.seconds">0.001</td></tr>
+<tr><td>Synth</td><td>15 × 15</td><td class="num" data-k="lk.runs.synth_15x15.valid_fraction" data-f="pct">99.9%</td><td class="num" data-k="lk.runs.synth_15x15.median_mag">1.18</td><td class="num" data-k="lk.runs.synth_15x15.p95_mag">1.69</td><td class="num" data-k="lk.runs.synth_15x15.epe">—</td><td class="num" data-k="lk.runs.synth_15x15.seconds">0.001</td></tr>
+<tr><td>Sphere</td><td>15 × 15</td><td class="num" data-k="lk.runs.sphere_15x15.valid_fraction" data-f="pct">31.2%</td><td class="num" data-k="lk.runs.sphere_15x15.median_mag">0.966</td><td class="num" data-k="lk.runs.sphere_15x15.p95_mag">2.48</td><td class="num" data-k="lk.runs.sphere_15x15.epe">0.342</td><td class="num" data-k="lk.runs.sphere_15x15.seconds">0.001</td></tr>
+<tr><td>Sphere</td><td>21 × 21</td><td class="num" data-k="lk.runs.sphere_21x21.valid_fraction" data-f="pct">43.4%</td><td class="num" data-k="lk.runs.sphere_21x21.median_mag">0.904</td><td class="num" data-k="lk.runs.sphere_21x21.p95_mag">2.47</td><td class="num" data-k="lk.runs.sphere_21x21.epe">0.376</td><td class="num" data-k="lk.runs.sphere_21x21.seconds">0.001</td></tr>
+<tr><td>Corridor</td><td>15 × 15</td><td class="num" data-k="lk.runs.corridor_15x15.valid_fraction" data-f="pct">51.6%</td><td class="num" data-k="lk.runs.corridor_15x15.median_mag">2.65</td><td class="num" data-k="lk.runs.corridor_15x15.p95_mag">6.47</td><td class="num" data-k="lk.runs.corridor_15x15.epe">—</td><td class="num" data-k="lk.runs.corridor_15x15.seconds">0.003</td></tr>
+<tr><td>Corridor</td><td>21 × 21</td><td class="num" data-k="lk.runs.corridor_21x21.valid_fraction" data-f="pct">70.8%</td><td class="num" data-k="lk.runs.corridor_21x21.median_mag">2.7</td><td class="num" data-k="lk.runs.corridor_21x21.p95_mag">6.04</td><td class="num" data-k="lk.runs.corridor_21x21.epe">—</td><td class="num" data-k="lk.runs.corridor_21x21.seconds">0.003</td></tr>
+</tbody></table></div>
+
+<h4>Synth: synth_000 → synth_001</h4>
+<div class="grid-2">
+  <figure class="plain"><a href="results/images/lk_synth_9x9.png" target="_blank" rel="noopener"><img src="results/images/lk_synth_9x9.png" alt="LK quiver plot, synth, 9 by 9 window"></a><figcaption><b>Window 9 × 9</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/lk_synth_15x15.png" target="_blank" rel="noopener"><img src="results/images/lk_synth_15x15.png" alt="LK quiver plot, synth, 15 by 15 window"></a><figcaption><b>Window 15 × 15</b></figcaption></figure>
+</div>
+
+<h4>Sphere: sphere.0 → sphere.1</h4>
+<div class="grid-3">
+  <figure class="plain"><a href="results/images/lk_sphere_15x15.png" target="_blank" rel="noopener"><img src="results/images/lk_sphere_15x15.png" alt="LK quiver plot, sphere, 15 by 15 window"></a><figcaption><b>Window 15 × 15</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/lk_sphere_21x21.png" target="_blank" rel="noopener"><img src="results/images/lk_sphere_21x21.png" alt="LK quiver plot, sphere, 21 by 21 window"></a><figcaption><b>Window 21 × 21</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sphere_gt.png" target="_blank" rel="noopener"><img src="results/images/sphere_gt.png" alt="Ground-truth flow of the sphere"></a><figcaption><b>Reference</b> ground truth shipped with the data (sphere.1.pcm)</figcaption></figure>
+</div>
+
+<h4>Corridor: bt.000 → bt.001</h4>
+<div class="grid-2">
+  <figure class="plain"><a href="results/images/lk_corridor_15x15.png" target="_blank" rel="noopener"><img src="results/images/lk_corridor_15x15.png" alt="LK quiver plot, corridor, 15 by 15 window"></a><figcaption><b>Window 15 × 15</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/lk_corridor_21x21.png" target="_blank" rel="noopener"><img src="results/images/lk_corridor_21x21.png" alt="LK quiver plot, corridor, 21 by 21 window"></a><figcaption><b>Window 21 × 21</b></figcaption></figure>
+</div>
+
+<h3 id="lk-settings">Modifications and threshold</h3>
+<div class="table-wrap"><table class="checklist">
+<thead><tr><th>Setting</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Eigenvalue threshold \(\tau\)</td><td>0.01 (handout default)</td></tr>
+<tr><td>Pre-smoothing</td><td data-k="derivatives.smoothing">Gaussian, σ = 0.5 px, on both frames</td></tr>
+<tr><td>Spatial derivatives taken on</td><td data-k="derivatives.frames">(I1 + I2) / 2</td></tr>
+<tr><td>Derivative filter</td><td data-k="derivatives.kernel">Sobel, divided by 8</td></tr>
+<tr><td>Window weighting</td><td>Uniform: plain sums over the w × h window (box filter × w·h)</td></tr>
+<tr><td>Image borders</td><td>Windows are cut off at the image edge; only pixels inside the image are summed</td></tr>
+</tbody></table></div>
+<p><b>Why \(A^\top A\) must have rank 2.</b> \((u, v)\) is unique only if the 2 × 2 matrix
+\(A^\top A = \sum \nabla I\,\nabla I^\top\) is invertible, i.e. the gradients in the window point in at least two
+directions.</p>
+<ul>
+  <li><b>Flat region</b> (both eigenvalues ≈ 0): no information about the motion.</li>
+  <li><b>Edge or stripes</b> (one eigenvalue ≈ 0): only the motion across the edge is determined (aperture problem).</li>
+  <li>With noise the matrix is never exactly singular, so the threshold on \(\lambda_{\min}\) rejects windows that are
+      nearly singular, where the error grows like \(1/\lambda_{\min}\).</li>
+</ul>
+
+<h3 id="lk-works">Does it work well on these images?</h3>
+<p><b>Synth: yes.</b></p>
+<ul>
+  <li>Dense random texture: flow is computed at 88.7 % (9 × 9) and 99.9 % (15 × 15) of pixels.</li>
+  <li>Both windows give the same field: about 1 px, mostly downward (mean \((-0.42, +0.98)\) px), consistent with
+      Horn–Schunck.</li>
+</ul>
+<p><b>Sphere: partly.</b></p>
+<ul>
+  <li>Flow is computed only on the textured sphere (31 % / 43 % of the image) and matches the ground-truth rotation:
+      error 0.342 / 0.376 px, against a mean true motion of 1.67 px.</li>
+  <li>The striped background (aperture problem) and untextured patches on the sphere are rejected, correctly.</li>
+  <li>Errors are largest at the rim (0.67 px vs. 0.15 px inside), where windows mix the moving sphere and the static
+      background.</li>
+</ul>
+<p><b>Corridor: poorly.</b></p>
+<ul>
+  <li>The blank walls, ceiling and floor are rejected (flow at 52 % / 71 % of pixels).</li>
+  <li>The expansion from walking forward is visible: 84 % of vectors (21 × 21) point outward.</li>
+  <li>The motion is large (median 2.7 px, 95th percentile about 6 px), which breaks the small-motion assumption, so
+      vectors on the floor and the right-hand posters are noisy. A coarse-to-fine pyramid would be needed.</li>
+</ul>
+
+<h3 id="lk-window">Small vs. large window</h3>
+<p>Each pair is run with 5 × 5 to 31 × 31 windows; plots of one pair share an arrow scale.</p>
+<details open><summary>Window sweep: synth</summary><div><div class="gallery">
+  <figure class="plain"><a href="results/images/sweep/lk_synth_5x5.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_5x5.png" alt="LK synth 5 by 5"></a><figcaption><b>5 × 5</b> valid <span data-k="lk.sweep.synth_5x5.valid_fraction" data-f="pct">3.7%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_synth_9x9.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_9x9.png" alt="LK synth 9 by 9"></a><figcaption><b>9 × 9</b> valid <span data-k="lk.sweep.synth_9x9.valid_fraction" data-f="pct">88.7%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_synth_15x15.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_15x15.png" alt="LK synth 15 by 15"></a><figcaption><b>15 × 15</b> valid <span data-k="lk.sweep.synth_15x15.valid_fraction" data-f="pct">99.9%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_synth_21x21.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_21x21.png" alt="LK synth 21 by 21"></a><figcaption><b>21 × 21</b> valid <span data-k="lk.sweep.synth_21x21.valid_fraction" data-f="pct">100.0%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_synth_31x31.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_31x31.png" alt="LK synth 31 by 31"></a><figcaption><b>31 × 31</b> valid <span data-k="lk.sweep.synth_31x31.valid_fraction" data-f="pct">100.0%</span></figcaption></figure>
+</div></div></details>
+<details><summary>Window sweep: sphere</summary><div><div class="gallery">
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_5x5.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_5x5.png" alt="LK sphere 5 by 5"></a><figcaption><b>5 × 5</b> valid <span data-k="lk.sweep.sphere_5x5.valid_fraction" data-f="pct">0.5%</span> · error <span data-k="lk.sweep.sphere_5x5.epe">0.188</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_9x9.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_9x9.png" alt="LK sphere 9 by 9"></a><figcaption><b>9 × 9</b> valid <span data-k="lk.sweep.sphere_9x9.valid_fraction" data-f="pct">8.0%</span> · error <span data-k="lk.sweep.sphere_9x9.epe">0.422</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_15x15.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_15x15.png" alt="LK sphere 15 by 15"></a><figcaption><b>15 × 15</b> valid <span data-k="lk.sweep.sphere_15x15.valid_fraction" data-f="pct">31.2%</span> · error <span data-k="lk.sweep.sphere_15x15.epe">0.342</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_21x21.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_21x21.png" alt="LK sphere 21 by 21"></a><figcaption><b>21 × 21</b> valid <span data-k="lk.sweep.sphere_21x21.valid_fraction" data-f="pct">43.4%</span> · error <span data-k="lk.sweep.sphere_21x21.epe">0.376</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_31x31.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_31x31.png" alt="LK sphere 31 by 31"></a><figcaption><b>31 × 31</b> valid <span data-k="lk.sweep.sphere_31x31.valid_fraction" data-f="pct">51.8%</span> · error <span data-k="lk.sweep.sphere_31x31.epe">0.524</span> px</figcaption></figure>
+</div></div></details>
+<details><summary>Window sweep: corridor</summary><div><div class="gallery">
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_5x5.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_5x5.png" alt="LK corridor 5 by 5"></a><figcaption><b>5 × 5</b> valid <span data-k="lk.sweep.corridor_5x5.valid_fraction" data-f="pct">6.5%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_9x9.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_9x9.png" alt="LK corridor 9 by 9"></a><figcaption><b>9 × 9</b> valid <span data-k="lk.sweep.corridor_9x9.valid_fraction" data-f="pct">25.4%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_15x15.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_15x15.png" alt="LK corridor 15 by 15"></a><figcaption><b>15 × 15</b> valid <span data-k="lk.sweep.corridor_15x15.valid_fraction" data-f="pct">51.6%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_21x21.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_21x21.png" alt="LK corridor 21 by 21"></a><figcaption><b>21 × 21</b> valid <span data-k="lk.sweep.corridor_21x21.valid_fraction" data-f="pct">70.8%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_31x31.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_31x31.png" alt="LK corridor 31 by 31"></a><figcaption><b>31 × 31</b> valid <span data-k="lk.sweep.corridor_31x31.valid_fraction" data-f="pct">89.7%</span></figcaption></figure>
+</div></div></details>
+<div class="table-wrap"><table>
+<thead><tr><th>Window</th><th>5 × 5</th><th>9 × 9</th><th>15 × 15</th><th>21 × 21</th><th>31 × 31</th></tr></thead>
+<tbody>
+<tr><td>Synth coverage</td><td class="num" data-k="lk.sweep.synth_5x5.valid_fraction" data-f="pct">3.7%</td><td class="num" data-k="lk.sweep.synth_9x9.valid_fraction" data-f="pct">88.7%</td><td class="num" data-k="lk.sweep.synth_15x15.valid_fraction" data-f="pct">99.9%</td><td class="num" data-k="lk.sweep.synth_21x21.valid_fraction" data-f="pct">100.0%</td><td class="num" data-k="lk.sweep.synth_31x31.valid_fraction" data-f="pct">100.0%</td></tr>
+<tr><td>Sphere coverage</td><td class="num" data-k="lk.sweep.sphere_5x5.valid_fraction" data-f="pct">0.5%</td><td class="num" data-k="lk.sweep.sphere_9x9.valid_fraction" data-f="pct">8.0%</td><td class="num" data-k="lk.sweep.sphere_15x15.valid_fraction" data-f="pct">31.2%</td><td class="num" data-k="lk.sweep.sphere_21x21.valid_fraction" data-f="pct">43.4%</td><td class="num" data-k="lk.sweep.sphere_31x31.valid_fraction" data-f="pct">51.8%</td></tr>
+<tr><td>Sphere error (px)</td><td class="num">only 0.5 % of pixels</td><td class="num" data-k="lk.sweep.sphere_9x9.epe">0.422</td><td class="num" data-k="lk.sweep.sphere_15x15.epe">0.342</td><td class="num" data-k="lk.sweep.sphere_21x21.epe">0.376</td><td class="num" data-k="lk.sweep.sphere_31x31.epe">0.524</td></tr>
+<tr><td>Corridor coverage</td><td class="num" data-k="lk.sweep.corridor_5x5.valid_fraction" data-f="pct">6.5%</td><td class="num" data-k="lk.sweep.corridor_9x9.valid_fraction" data-f="pct">25.4%</td><td class="num" data-k="lk.sweep.corridor_15x15.valid_fraction" data-f="pct">51.6%</td><td class="num" data-k="lk.sweep.corridor_21x21.valid_fraction" data-f="pct">70.8%</td><td class="num" data-k="lk.sweep.corridor_31x31.valid_fraction" data-f="pct">89.7%</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Small windows:</b> few equations, so \(\lambda_{\min}\) is small. Few pixels pass the threshold and the flow
+      is noisy, but it stays local and respects motion boundaries.</li>
+  <li><b>Large windows:</b> more pixels pass and the flow is smoother, but the assumption of one motion per window
+      fails (rotation and expansion vary across it) and motion leaks across boundaries. At 31 × 31 it spreads onto the
+      sphere's background and the sphere error rises to 0.524 px.</li>
+  <li>15 × 15 gives the lowest sphere error. Run time does not depend on the window size (box filter).</li>
+</ul>
+</section>
+
+<!-- ================================================================ PART B -->
+<section id="partB">
+<h2><span class="part">Part B</span>Horn–Schunck optical flow</h2>
+<p class="lead">Instead of assuming constant flow in a window, solve for a dense field that fits brightness
+constancy and is smooth, by minimising one global energy.</p>
+
+<h3 id="hs-method">Method</h3>
+<p>The energy from the handout (its data term is missing \(u\); corrected here):</p>
+<div class="math">$$\begin{aligned}
+E = {} & \sum_x \sum_y \left( I_x u + I_y v + I_t \right)^2 \\
+& + \lambda \sum_x \sum_y \Big\{ [u(x{+}1,y) - u(x,y)]^2 + [u(x,y{+}1) - u(x,y)]^2 + [v(x{+}1,y) - v(x,y)]^2 + [v(x,y{+}1) - v(x,y)]^2 \Big\}
+\end{aligned}$$</div>
+<p>Setting \(\partial E/\partial u = \partial E/\partial v = 0\) at each pixel, with \(N\) its \(n\) in-image
+4-neighbours, gives</p>
+<div class="math">$$I_x\,(I_x u + I_y v + I_t) + \lambda \sum_{q \in N} (u - u_q) = 0,\qquad
+I_y\,(I_x u + I_y v + I_t) + \lambda \sum_{q \in N} (v - v_q) = 0.$$</div>
+<p>Holding the neighbour averages \(\bar u, \bar v\) fixed gives the classic (Jacobi) update</p>
+<div class="math">$$u \leftarrow \bar u - I_x\,\frac{I_x \bar u + I_y \bar v + I_t}{\lambda n + I_x^2 + I_y^2},\qquad
+v \leftarrow \bar v - I_y\,\frac{I_x \bar u + I_y \bar v + I_t}{\lambda n + I_x^2 + I_y^2}.$$</div>
+<p><b>Solver.</b> With intensities in \([0, 1]\), \(I_x^2 + I_y^2 \approx 10^{-3}\) is tiny next to \(\lambda n = 600\)
+at λ = 150, so the Jacobi update barely moves: after 10,000 iterations the sphere flow is still as far from the
+minimum as zero flow. The same linear system is therefore solved with preconditioned conjugate gradient, which reaches
+the exact minimum (checked against a direct solve) in 0.01–1.2 s.</p>
+
+<h3 id="hs-code">Implementation</h3>
+<!-- code:start hs -->
+<div class="code-block"><div class="code-label"><span>Code · B</span><code>src/flow/horn_schunck.py</code> · <code>horn_schunck()</code></div><pre class="code"><code>def horn_schunck(I1, I2, lam=LAMBDA, n_iter=2000, tol=1e-6, solver=HS_SOLVER, deriv_opts=None):
+    """[u, v] = horn_schunck(I1, I2, lam): minimise the PDF's energy
+
+        E = sum (Ix*u + Iy*v + It)^2 + lam * sum (squared differences of u and v between 4-neighbours)
+
+    Setting dE/du = dE/dv = 0 at every pixel gives, with n in-image neighbours N,
+        Ix (Ix u + Iy v + It) + lam * sum_N (u - u_q) = 0
+        Iy (Ix u + Iy v + It) + lam * sum_N (v - v_q) = 0
+    a sparse linear system solved by conjugate gradient ("cg") or the classic Jacobi update ("jacobi").
+    """
+    Ix, Iy, It = image_derivatives(I1, I2, **(deriv_opts or {}))
+    n = neighbour_sum(np.ones_like(Ix))         # 4 inside, 3 on an edge, 2 at a corner
+    denom = lam * n + Ix ** 2 + Iy ** 2
+    u, v = np.zeros_like(Ix), np.zeros_like(Ix)
+
+    if solver == "jacobi":
+        # u = u_bar - Ix (Ix u_bar + Iy v_bar + It) / (lam n + Ix^2 + Iy^2), same for v
+        for _ in range(n_iter):
+            u_bar, v_bar = neighbour_sum(u) / n, neighbour_sum(v) / n
+            r = (Ix * u_bar + Iy * v_bar + It) / denom
+            u_new, v_new = u_bar - Ix * r, v_bar - Iy * r
+            change = max(np.abs(u_new - u).max(), np.abs(v_new - v).max())
+            u, v = u_new, v_new
+            if change &lt; tol:
+                break
+        return u, v
+
+    if solver != "cg":
+        raise ValueError(f"unknown solver {solver!r}")
+
+    def apply_M(pu, pv):                        # left-hand side of the system above
+        d = Ix * pu + Iy * pv
+        return Ix * d + lam * (n * pu - neighbour_sum(pu)), Iy * d + lam * (n * pv - neighbour_sum(pv))
+
+    # Preconditioned CG from u = v = 0; preconditioner: divide by lam n + Ix^2 + Iy^2.
+    ru, rv = -Ix * It, -Iy * It                 # residual b - M x
+    b_norm = np.sqrt((ru ** 2 + rv ** 2).sum())
+    if b_norm == 0:
+        return u, v
+    pu, pv = ru / denom, rv / denom
+    rz = (ru * pu + rv * pv).sum()
+    for _ in range(n_iter):
+        Mpu, Mpv = apply_M(pu, pv)
+        alpha = rz / (pu * Mpu + pv * Mpv).sum()
+        u, v = u + alpha * pu, v + alpha * pv
+        ru, rv = ru - alpha * Mpu, rv - alpha * Mpv
+        if np.sqrt((ru ** 2 + rv ** 2).sum()) &lt; tol * b_norm:
+            break
+        zu, zv = ru / denom, rv / denom
+        rz_new = (ru * zu + rv * zv).sum()
+        pu, pv = zu + (rz_new / rz) * pu, zv + (rz_new / rz) * pv
+        rz = rz_new
+    return u, v</code></pre></div>
+<!-- code:end -->
+
+<h3 id="hs-plots">Quiver plots</h3>
+<p>All three pairs at the handout's λ = 150 and at λ = 10⁻³, a value suited to intensities in \([0, 1]\) (see
+<a href="#hs-lambda">small vs. large λ</a>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Pair</th><th>λ</th><th>Median |flow| (px)</th><th>95th pct |flow| (px)</th><th>Error vs GT (px)</th><th>Time (s)</th></tr></thead>
+<tbody>
+<tr><td>Synth</td><td>150</td><td class="num" data-k="hs.runs.synth.median_mag">1.02</td><td class="num" data-k="hs.runs.synth.p95_mag">1.03</td><td class="num" data-k="hs.runs.synth.epe">—</td><td class="num" data-k="hs.runs.synth.seconds">0.175</td></tr>
+<tr><td>Sphere</td><td>150</td><td class="num" data-k="hs.runs.sphere.median_mag">0.191</td><td class="num" data-k="hs.runs.sphere.p95_mag">0.193</td><td class="num" data-k="hs.runs.sphere.epe">1.54</td><td class="num" data-k="hs.runs.sphere.seconds">0.651</td></tr>
+<tr><td>Corridor</td><td>150</td><td class="num" data-k="hs.runs.corridor.median_mag">0.38</td><td class="num" data-k="hs.runs.corridor.p95_mag">0.489</td><td class="num" data-k="hs.runs.corridor.epe">—</td><td class="num" data-k="hs.runs.corridor.seconds">1.22</td></tr>
+<tr><td>Synth</td><td>10⁻³</td><td class="num" data-k="hs.tuned.synth.median_mag">1.21</td><td class="num" data-k="hs.tuned.synth.p95_mag">1.84</td><td class="num" data-k="hs.tuned.synth.epe">—</td><td class="num" data-k="hs.tuned.synth.seconds">0.013</td></tr>
+<tr><td>Sphere</td><td>10⁻³</td><td class="num" data-k="hs.tuned.sphere.median_mag">0.474</td><td class="num" data-k="hs.tuned.sphere.p95_mag">2.27</td><td class="num" data-k="hs.tuned.sphere.epe">0.147</td><td class="num" data-k="hs.tuned.sphere.seconds">0.179</td></tr>
+<tr><td>Corridor</td><td>10⁻³</td><td class="num" data-k="hs.tuned.corridor.median_mag">2.08</td><td class="num" data-k="hs.tuned.corridor.p95_mag">8.59</td><td class="num" data-k="hs.tuned.corridor.epe">—</td><td class="num" data-k="hs.tuned.corridor.seconds">0.151</td></tr>
+</tbody></table></div>
+<h4>λ = 150 (handout)</h4>
+<div class="grid-3">
+  <figure class="plain"><a href="results/images/hs_synth.png" target="_blank" rel="noopener"><img src="results/images/hs_synth.png" alt="Horn-Schunck quiver plot, synth"></a><figcaption><b>Synth</b> λ = 150</figcaption></figure>
+  <figure class="plain"><a href="results/images/hs_sphere.png" target="_blank" rel="noopener"><img src="results/images/hs_sphere.png" alt="Horn-Schunck quiver plot, sphere"></a><figcaption><b>Sphere</b> λ = 150</figcaption></figure>
+  <figure class="plain"><a href="results/images/hs_corridor.png" target="_blank" rel="noopener"><img src="results/images/hs_corridor.png" alt="Horn-Schunck quiver plot, corridor"></a><figcaption><b>Corridor</b> λ = 150</figcaption></figure>
+</div>
+
+<h4>λ = 10⁻³ (tuned)</h4>
+<div class="grid-3">
+  <figure class="plain"><a href="results/images/hs_synth_tuned.png" target="_blank" rel="noopener"><img src="results/images/hs_synth_tuned.png" alt="Horn-Schunck quiver plot, synth, lambda 0.001"></a><figcaption><b>Synth</b> λ = 10⁻³</figcaption></figure>
+  <figure class="plain"><a href="results/images/hs_sphere_tuned.png" target="_blank" rel="noopener"><img src="results/images/hs_sphere_tuned.png" alt="Horn-Schunck quiver plot, sphere, lambda 0.001"></a><figcaption><b>Sphere</b> λ = 10⁻³</figcaption></figure>
+  <figure class="plain"><a href="results/images/hs_corridor_tuned.png" target="_blank" rel="noopener"><img src="results/images/hs_corridor_tuned.png" alt="Horn-Schunck quiver plot, corridor, lambda 0.001"></a><figcaption><b>Corridor</b> λ = 10⁻³</figcaption></figure>
+</div>
+
+<h3 id="hs-settings">Modifications and λ</h3>
+<div class="table-wrap"><table class="checklist">
+<thead><tr><th>Setting</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Smoothness weight \(\lambda\)</td><td>150 (handout starting value) and 10⁻³ (tuned for intensities in [0, 1])</td></tr>
+<tr><td>Image derivatives</td><td>Same as Part A</td></tr>
+<tr><td>Solver</td><td data-k="hs.solver_label">Preconditioned conjugate gradient on the linear system ∂E/∂u = ∂E/∂v = 0</td></tr>
+<tr><td>Iterations / stopping rule</td><td>At most 2000; CG stops when the residual has dropped by 10⁻⁶</td></tr>
+<tr><td>Initial flow</td><td>u = v = 0</td></tr>
+<tr><td>Image borders</td><td>Smoothness only between neighbours inside the image (n = 4 / 3 / 2), exactly as in E</td></tr>
+</tbody></table></div>
+
+<h3 id="hs-works">Does it work well on these images?</h3>
+<p><b>λ = 150: no.</b> Smoothness dominates, so the result is close to one global translation.</p>
+<ul>
+  <li>Sphere: about 0.19 px everywhere, background included. Error 1.54 px, barely better than zero flow (1.67 px).</li>
+  <li>Corridor: a uniform drift of about 0.4 px, with no expansion.</li>
+  <li>Synth: a uniform 1.02 px; the variation across the image is lost.</li>
+</ul>
+<p><b>λ = 10⁻³: largely yes.</b></p>
+<ul>
+  <li>Sphere: 0.147 px error on all moving pixels (LK: 0.342 px, on only the pixels it answers). Smoothness fills
+      the untextured patches LK rejected.</li>
+  <li>Weakness: motion bleeds across the sphere's rim onto the static background (lower left), where the stripes only
+      constrain the flow across them.</li>
+  <li>Corridor: dense, with the expansion visible (76 % of vectors point outward) and the walls filled in, but large
+      motions still give outliers (95th percentile 8.6 px).</li>
+  <li>Synth: dense, mean \((-0.44, +1.02)\) px, consistent with LK.</li>
+</ul>
+
+<h3 id="hs-lambda">Small vs. large λ</h3>
+<p>Each pair is run with λ = 10⁻⁴ to 150; plots of one pair share an arrow scale.</p>
+<details open><summary>λ sweep: sphere</summary><div><div class="gallery">
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.0001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.0001.png" alt="HS sphere lambda 0.0001"></a><figcaption><b>λ = 10⁻⁴</b> error <span data-k="hs.sweep.sphere_lam0.0001.epe">0.133</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.001.png" alt="HS sphere lambda 0.001"></a><figcaption><b>λ = 10⁻³</b> error <span data-k="hs.sweep.sphere_lam0.001.epe">0.147</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.01.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.01.png" alt="HS sphere lambda 0.01"></a><figcaption><b>λ = 10⁻²</b> error <span data-k="hs.sweep.sphere_lam0.01.epe">0.311</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.1.png" alt="HS sphere lambda 0.1"></a><figcaption><b>λ = 10⁻¹</b> error <span data-k="hs.sweep.sphere_lam0.1.epe">0.84</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam1.png" alt="HS sphere lambda 1"></a><figcaption><b>λ = 1</b> error <span data-k="hs.sweep.sphere_lam1.epe">1.36</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam150.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam150.png" alt="HS sphere lambda 150"></a><figcaption><b>λ = 150</b> error <span data-k="hs.sweep.sphere_lam150.epe">1.54</span> px</figcaption></figure>
+</div></div></details>
+<details><summary>λ sweep: synth</summary><div><div class="gallery">
+  <figure class="plain"><a href="results/images/sweep/hs_synth_lam0.0001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_synth_lam0.0001.png" alt="HS synth lambda 0.0001"></a><figcaption><b>λ = 10⁻⁴</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_synth_lam0.001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_synth_lam0.001.png" alt="HS synth lambda 0.001"></a><figcaption><b>λ = 10⁻³</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_synth_lam0.01.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_synth_lam0.01.png" alt="HS synth lambda 0.01"></a><figcaption><b>λ = 10⁻²</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_synth_lam0.1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_synth_lam0.1.png" alt="HS synth lambda 0.1"></a><figcaption><b>λ = 10⁻¹</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_synth_lam1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_synth_lam1.png" alt="HS synth lambda 1"></a><figcaption><b>λ = 1</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_synth_lam150.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_synth_lam150.png" alt="HS synth lambda 150"></a><figcaption><b>λ = 150</b></figcaption></figure>
+</div></div></details>
+<details><summary>λ sweep: corridor</summary><div><div class="gallery">
+  <figure class="plain"><a href="results/images/sweep/hs_corridor_lam0.0001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_corridor_lam0.0001.png" alt="HS corridor lambda 0.0001"></a><figcaption><b>λ = 10⁻⁴</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_corridor_lam0.001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_corridor_lam0.001.png" alt="HS corridor lambda 0.001"></a><figcaption><b>λ = 10⁻³</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_corridor_lam0.01.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_corridor_lam0.01.png" alt="HS corridor lambda 0.01"></a><figcaption><b>λ = 10⁻²</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_corridor_lam0.1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_corridor_lam0.1.png" alt="HS corridor lambda 0.1"></a><figcaption><b>λ = 10⁻¹</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_corridor_lam1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_corridor_lam1.png" alt="HS corridor lambda 1"></a><figcaption><b>λ = 1</b></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_corridor_lam150.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_corridor_lam150.png" alt="HS corridor lambda 150"></a><figcaption><b>λ = 150</b></figcaption></figure>
+</div></div></details>
+<div class="table-wrap"><table>
+<thead><tr><th>λ</th><th>10⁻⁴</th><th>10⁻³</th><th>10⁻²</th><th>10⁻¹</th><th>1</th><th>150</th></tr></thead>
+<tbody>
+<tr><td>Sphere error (px)</td><td class="num" data-k="hs.sweep.sphere_lam0.0001.epe">0.133</td><td class="num" data-k="hs.sweep.sphere_lam0.001.epe">0.147</td><td class="num" data-k="hs.sweep.sphere_lam0.01.epe">0.311</td><td class="num" data-k="hs.sweep.sphere_lam0.1.epe">0.84</td><td class="num" data-k="hs.sweep.sphere_lam1.epe">1.36</td><td class="num" data-k="hs.sweep.sphere_lam150.epe">1.54</td></tr>
+<tr><td>Corridor 95th pct |flow| (px)</td><td class="num" data-k="hs.sweep.corridor_lam0.0001.p95_mag">16.5</td><td class="num" data-k="hs.sweep.corridor_lam0.001.p95_mag">8.59</td><td class="num" data-k="hs.sweep.corridor_lam0.01.p95_mag">4.8</td><td class="num" data-k="hs.sweep.corridor_lam0.1.p95_mag">3.8</td><td class="num" data-k="hs.sweep.corridor_lam1.p95_mag">2.91</td><td class="num" data-k="hs.sweep.corridor_lam150.p95_mag">0.489</td></tr>
+<tr><td>Corridor time (s)</td><td class="num" data-k="hs.sweep.corridor_lam0.0001.seconds">0.251</td><td class="num" data-k="hs.sweep.corridor_lam0.001.seconds">0.149</td><td class="num" data-k="hs.sweep.corridor_lam0.01.seconds">0.205</td><td class="num" data-k="hs.sweep.corridor_lam0.1.seconds">0.346</td><td class="num" data-k="hs.sweep.corridor_lam1.seconds">0.586</td><td class="num" data-k="hs.sweep.corridor_lam150.seconds">1.2</td></tr>
+</tbody></table></div>
+<ul>
+  <li><b>Small λ:</b> follows the data, with sharp motion boundaries, but noisy (corridor 95th percentile 16.5 px at
+      10⁻⁴).</li>
+  <li><b>Large λ:</b> smooth and robust, but it shrinks the flow and blurs boundaries; at λ = 150 the whole image moves
+      as one. It also converges more slowly.</li>
+  <li>λ plays the role of LK's window size. The handout's 150 suits 0–255 intensities: on \([0, 1]\) the equivalent is
+      \(150/255^2 \approx 2.3\times10^{-3}\), close to the tuned 10⁻³. λ = 10⁻⁴ is slightly more accurate on the
+      sphere but much noisier on the corridor.</li>
+</ul>
+</section>
+
+<!-- ================================================================ SUMMARY -->
+<section id="summary">
+<h2 id="compare"><span class="part">Summary</span>Lucas–Kanade vs. Horn–Schunck</h2>
+<div class="table-wrap"><table class="checklist">
+<thead><tr><th></th><th>Lucas–Kanade</th><th>Horn–Schunck</th></tr></thead>
+<tbody>
+<tr><td>Model</td><td>Local: constant flow in each window, closed form per pixel</td><td>Global: one energy over the whole image, one linear system</td></tr>
+<tr><td>Output</td><td>Sparse: no answer where \(\lambda_{\min} &lt; \tau\)</td><td>Dense: a flow at every pixel</td></tr>
+<tr><td>Flat and edge regions</td><td>Rejected (aperture problem made explicit)</td><td>Filled in from neighbours by the smoothness term</td></tr>
+<tr><td>Motion boundaries</td><td>Mixed only within one window</td><td>Smoothness pulls motion across the boundary (sphere rim)</td></tr>
+<tr><td>Parameter</td><td>Window size and threshold</td><td>λ, which depends on the intensity scale (150 vs. 10⁻³)</td></tr>
+<tr><td>Sphere error</td><td>0.342 px on the ~75 % of moving pixels it answers (15 × 15)</td><td>0.147 px on all moving pixels (λ = 10⁻³)</td></tr>
+<tr><td>Run time</td><td>Under 0.01 s</td><td>0.01–1.2 s</td></tr>
+</tbody></table></div>
+<p>Both linearise brightness constancy, so both fail for the large motions in the outer corridor.</p>
+</section>
+
+</main>
+</div>
+
+<footer>SYDE 671 · University of Waterloo · Based on UCSD CS252A</footer>
+
+<script>
+// Open collapsed sections when printing, so the PDF contains everything
+window.addEventListener("beforeprint", () => document.querySelectorAll("details").forEach(d => d.open = true));
+// Highlight the current section in the table of contents
+const links = [...document.querySelectorAll("nav.toc a")];
+const targets = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+    }
+  });
+}, { rootMargin: "0px 0px -75% 0px" });
+targets.forEach(t => observer.observe(t));
+</script>
+</body>
+</html>
