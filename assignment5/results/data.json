@@ -2,7 +2,8 @@
   "derivatives": {
     "smoothing": "None",
     "frames": "I1",
-    "kernel": "Central differences (I[x+1] \u2212 I[x\u22121]) / 2"
+    "kernel": "Central differences (I[x+1] \u2212 I[x\u22121]) / 2",
+    "hs": "Horn\u2013Schunck 2 \u00d7 2 \u00d7 2 cube on both frames"
   },
   "lk": {
     "runs": {
@@ -75,7 +76,7 @@
         "valid_fraction": 1.0,
         "median_mag": 0.8430556942093743,
         "p95_mag": 1.010101211121006,
-        "seconds": 0.001,
+        "seconds": 0.0,
         "epe": null
       },
       "synth_31x31": {
@@ -161,174 +162,174 @@
     "runs": {
       "synth": {
         "valid_fraction": 1.0,
-        "median_mag": 0.7434235735566803,
-        "p95_mag": 0.7454205844251048,
-        "seconds": 0.172,
+        "median_mag": 0.714531755324997,
+        "p95_mag": 0.7173995631618961,
+        "seconds": 0.176,
         "epe": null
       },
       "sphere": {
         "valid_fraction": 1.0,
-        "median_mag": 0.15323411597055256,
-        "p95_mag": 0.15505371154770742,
-        "seconds": 0.607,
-        "epe": 1.5584370646786272
+        "median_mag": 0.13054290779407396,
+        "p95_mag": 0.1324380693915777,
+        "seconds": 0.64,
+        "epe": 1.5731419895601104
       },
       "corridor": {
         "valid_fraction": 1.0,
-        "median_mag": 0.13287109525008528,
-        "p95_mag": 0.2372734001252172,
-        "seconds": 1.168,
+        "median_mag": 0.18907847481640688,
+        "p95_mag": 0.3014486372645957,
+        "seconds": 1.154,
         "epe": null
       }
     },
     "tuned": {
       "synth": {
         "valid_fraction": 1.0,
-        "median_mag": 0.8078580021938523,
-        "p95_mag": 1.1817130838692893,
-        "seconds": 0.009,
+        "median_mag": 0.8461912354693666,
+        "p95_mag": 1.2123072457694115,
+        "seconds": 0.011,
         "epe": null
       },
       "sphere": {
         "valid_fraction": 1.0,
-        "median_mag": 0.34735269069722896,
-        "p95_mag": 2.1357803500306045,
-        "seconds": 0.202,
-        "epe": 0.29269348700258424
+        "median_mag": 0.3370822751004149,
+        "p95_mag": 2.1885893144153092,
+        "seconds": 0.199,
+        "epe": 0.21469781231671664
       },
       "corridor": {
         "valid_fraction": 1.0,
-        "median_mag": 1.5777557217460965,
-        "p95_mag": 8.560944363833734,
-        "seconds": 0.19,
+        "median_mag": 1.495067531849851,
+        "p95_mag": 6.486325096570644,
+        "seconds": 0.172,
         "epe": null
       }
     },
     "sweep": {
       "synth_lam0.0001": {
         "valid_fraction": 1.0,
-        "median_mag": 0.8572053603640801,
-        "p95_mag": 1.7323442296433669,
-        "seconds": 0.014,
+        "median_mag": 0.8438038375741503,
+        "p95_mag": 1.2722746569802559,
+        "seconds": 0.013,
         "epe": null
       },
       "synth_lam0.001": {
         "valid_fraction": 1.0,
-        "median_mag": 0.8078580021938523,
-        "p95_mag": 1.1817130838692893,
-        "seconds": 0.009,
+        "median_mag": 0.8461912354693666,
+        "p95_mag": 1.2123072457694115,
+        "seconds": 0.011,
         "epe": null
       },
       "synth_lam0.01": {
         "valid_fraction": 1.0,
-        "median_mag": 0.8365888060067379,
-        "p95_mag": 1.0173354093034097,
-        "seconds": 0.017,
+        "median_mag": 0.8499995642927929,
+        "p95_mag": 1.203056898551565,
+        "seconds": 0.019,
         "epe": null
       },
       "synth_lam0.1": {
         "valid_fraction": 1.0,
-        "median_mag": 0.8291376483951758,
-        "p95_mag": 0.9797732753908429,
-        "seconds": 0.046,
+        "median_mag": 0.848498464361576,
+        "p95_mag": 1.1618081174629513,
+        "seconds": 0.049,
         "epe": null
       },
       "synth_lam1": {
         "valid_fraction": 1.0,
-        "median_mag": 0.7720397460656128,
-        "p95_mag": 0.8854803114113906,
-        "seconds": 0.116,
+        "median_mag": 0.7800412156938681,
+        "p95_mag": 0.963221061285006,
+        "seconds": 0.119,
         "epe": null
       },
       "synth_lam150": {
         "valid_fraction": 1.0,
-        "median_mag": 0.7434235735566803,
-        "p95_mag": 0.7454205844251048,
-        "seconds": 0.17,
+        "median_mag": 0.714531755324997,
+        "p95_mag": 0.7173995631618961,
+        "seconds": 0.174,
         "epe": null
       },
       "sphere_lam0.0001": {
         "valid_fraction": 1.0,
-        "median_mag": 0.19708846375888595,
-        "p95_mag": 2.1147000877970625,
-        "seconds": 0.205,
-        "epe": 0.3455178233991744
+        "median_mag": 0.29773239688641595,
+        "p95_mag": 2.138537221340801,
+        "seconds": 0.284,
+        "epe": 0.22327897818858483
       },
       "sphere_lam0.001": {
         "valid_fraction": 1.0,
-        "median_mag": 0.34735269069722896,
-        "p95_mag": 2.1357803500306045,
-        "seconds": 0.202,
-        "epe": 0.29269348700258424
+        "median_mag": 0.3370822751004149,
+        "p95_mag": 2.1885893144153092,
+        "seconds": 0.2,
+        "epe": 0.21469781231671664
       },
       "sphere_lam0.01": {
         "valid_fraction": 1.0,
-        "median_mag": 0.46556712366658215,
-        "p95_mag": 1.9162034155418222,
-        "seconds": 0.253,
-        "epe": 0.4193215617941924
+        "median_mag": 0.45097424885791243,
+        "p95_mag": 1.9521182177301197,
+        "seconds": 0.244,
+        "epe": 0.38738728837903685
       },
       "sphere_lam0.1": {
         "valid_fraction": 1.0,
-        "median_mag": 0.45432815978592367,
-        "p95_mag": 1.1637237668897282,
+        "median_mag": 0.4560153463356694,
+        "p95_mag": 1.1744393149780707,
         "seconds": 0.32,
-        "epe": 0.8969387397813501
+        "epe": 0.889433903484508
       },
       "sphere_lam1": {
         "valid_fraction": 1.0,
-        "median_mag": 0.2642253820079756,
-        "p95_mag": 0.40692571112493825,
-        "seconds": 0.412,
-        "epe": 1.3780958049623433
+        "median_mag": 0.23481124916728335,
+        "p95_mag": 0.3866897816330026,
+        "seconds": 0.413,
+        "epe": 1.3941733416064366
       },
       "sphere_lam150": {
         "valid_fraction": 1.0,
-        "median_mag": 0.15323411597055256,
-        "p95_mag": 0.15505371154770742,
-        "seconds": 0.604,
-        "epe": 1.5584370646786272
+        "median_mag": 0.13054290779407396,
+        "p95_mag": 0.1324380693915777,
+        "seconds": 0.633,
+        "epe": 1.5731419895601104
       },
       "corridor_lam0.0001": {
         "valid_fraction": 1.0,
-        "median_mag": 2.1604270084445827,
-        "p95_mag": 18.13079879893289,
-        "seconds": 0.379,
+        "median_mag": 1.8888541256723312,
+        "p95_mag": 13.860934573565936,
+        "seconds": 0.311,
         "epe": null
       },
       "corridor_lam0.001": {
         "valid_fraction": 1.0,
-        "median_mag": 1.5777557217460965,
-        "p95_mag": 8.560944363833734,
-        "seconds": 0.19,
+        "median_mag": 1.495067531849851,
+        "p95_mag": 6.486325096570644,
+        "seconds": 0.171,
         "epe": null
       },
       "corridor_lam0.01": {
         "valid_fraction": 1.0,
-        "median_mag": 1.1564119781736961,
-        "p95_mag": 3.1520504130020894,
-        "seconds": 0.178,
+        "median_mag": 1.4938852181169477,
+        "p95_mag": 3.2944858813046447,
+        "seconds": 0.186,
         "epe": null
       },
       "corridor_lam0.1": {
         "valid_fraction": 1.0,
-        "median_mag": 0.9934113019363224,
-        "p95_mag": 1.8847039563103363,
-        "seconds": 0.271,
+        "median_mag": 1.4598827687020577,
+        "p95_mag": 2.6100904910160767,
+        "seconds": 0.3,
         "epe": null
       },
       "corridor_lam1": {
         "valid_fraction": 1.0,
-        "median_mag": 0.7353398084428909,
-        "p95_mag": 1.3897174792393407,
-        "seconds": 0.481,
+        "median_mag": 1.0832610223261785,
+        "p95_mag": 2.0559213923893,
+        "seconds": 0.544,
         "epe": null
       },
       "corridor_lam150": {
         "valid_fraction": 1.0,
-        "median_mag": 0.13287109525008528,
-        "p95_mag": 0.2372734001252172,
-        "seconds": 1.163,
+        "median_mag": 0.18907847481640688,
+        "p95_mag": 0.3014486372645957,
+        "seconds": 1.144,
         "epe": null
       }
     },

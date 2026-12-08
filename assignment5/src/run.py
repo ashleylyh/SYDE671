@@ -102,7 +102,8 @@ def update_page(data):
     page = PAGE.read_text()
 
     # Code blocks between <!-- code:start NAME --> and the next </code></pre>
-    for name, fn in (("derivatives", derivatives.image_derivatives), ("lk", lucas_kanade.optical_flow),
+    for name, fn in (("derivatives", derivatives.image_derivatives), ("hs_derivatives", derivatives.hs_derivatives),
+                     ("lk", lucas_kanade.optical_flow),
                      ("hs", horn_schunck.horn_schunck)):
         src = html.escape(inspect.getsource(fn).rstrip(), quote=False)
         page = re.sub(rf"(<!-- code:start {name} -->.*?<pre class=\"code\"><code>).*?(</code></pre>)",
@@ -142,6 +143,7 @@ if __name__ == "__main__":
         "smoothing": "None",
         "frames": "I1",
         "kernel": "Central differences (I[x+1] − I[x−1]) / 2",
+        "hs": "Horn–Schunck 2 × 2 × 2 cube on both frames",
     }
     for step in wanted:
         STEPS[step](data)

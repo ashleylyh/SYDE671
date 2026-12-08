@@ -3,7 +3,7 @@
 import numpy as np
 
 from .config import HS_SOLVER, LAMBDA
-from .derivatives import image_derivatives
+from .derivatives import hs_derivatives
 
 
 def neighbour_sum(a):
@@ -22,7 +22,7 @@ def horn_schunck(I1, I2, lam=LAMBDA, n_iter=2000, tol=1e-6, solver=HS_SOLVER):
         Iy (Ix u + Iy v + It) + lam * sum_N (v - v_q) = 0
     a sparse linear system solved by conjugate gradient ("cg") or the classic Jacobi update ("jacobi").
     """
-    Ix, Iy, It = image_derivatives(I1, I2)
+    Ix, Iy, It = hs_derivatives(I1, I2)
     n = neighbour_sum(np.ones_like(Ix))         # 4 inside, 3 on an edge, 2 at a corner
     denom = lam * n + Ix ** 2 + Iy ** 2
     u, v = np.zeros_like(Ix), np.zeros_like(Ix)
