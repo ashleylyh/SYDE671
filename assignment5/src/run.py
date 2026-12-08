@@ -122,6 +122,8 @@ def update_page(data):
         val = flat.get(m["key"])
         if val is None:
             text = "—"
+        elif m["key"].endswith("seconds") and val < 0.001:
+            text = "&lt;0.001"
         elif "data-f=\"pct\"" in m["open"]:
             text = f"{val:.1%}"
         else:
@@ -139,12 +141,6 @@ STEPS = {"frames": run_frames, "lk": run_lk, "hs": run_hs}
 if __name__ == "__main__":
     wanted = sys.argv[1:] or list(STEPS)
     data = json.loads(DATA_JSON.read_text()) if DATA_JSON.exists() else {}
-    data["derivatives"] = {
-        "smoothing": "None",
-        "frames": "I1",
-        "kernel": "Central differences (I[x+1] − I[x−1]) / 2",
-        "hs": "Horn–Schunck 2 × 2 × 2 cube on both frames",
-    }
     for step in wanted:
         STEPS[step](data)
     RESULTS.mkdir(exist_ok=True)

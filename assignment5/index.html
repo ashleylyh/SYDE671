@@ -350,7 +350,7 @@ error on the sphere's moving pixels where flow is computed (synth and corridor h
 <thead><tr><th>Pair</th><th>Window</th><th>Valid pixels</th><th>Median |flow| (px)</th><th>95th pct |flow| (px)</th><th>Error vs GT (px)</th><th>Time (s)</th></tr></thead>
 <tbody>
 <tr><td>Synth</td><td>9 × 9</td><td class="num" data-k="lk.runs.synth_9x9.valid_fraction" data-f="pct">99.8%</td><td class="num" data-k="lk.runs.synth_9x9.median_mag">0.832</td><td class="num" data-k="lk.runs.synth_9x9.p95_mag">1.06</td><td class="num" data-k="lk.runs.synth_9x9.epe">—</td><td class="num" data-k="lk.runs.synth_9x9.seconds">0.001</td></tr>
-<tr><td>Synth</td><td>15 × 15</td><td class="num" data-k="lk.runs.synth_15x15.valid_fraction" data-f="pct">100.0%</td><td class="num" data-k="lk.runs.synth_15x15.median_mag">0.841</td><td class="num" data-k="lk.runs.synth_15x15.p95_mag">1.02</td><td class="num" data-k="lk.runs.synth_15x15.epe">—</td><td class="num" data-k="lk.runs.synth_15x15.seconds">0</td></tr>
+<tr><td>Synth</td><td>15 × 15</td><td class="num" data-k="lk.runs.synth_15x15.valid_fraction" data-f="pct">100.0%</td><td class="num" data-k="lk.runs.synth_15x15.median_mag">0.841</td><td class="num" data-k="lk.runs.synth_15x15.p95_mag">1.02</td><td class="num" data-k="lk.runs.synth_15x15.epe">—</td><td class="num" data-k="lk.runs.synth_15x15.seconds">&lt;0.001</td></tr>
 <tr><td>Sphere</td><td>15 × 15</td><td class="num" data-k="lk.runs.sphere_15x15.valid_fraction" data-f="pct">33.0%</td><td class="num" data-k="lk.runs.sphere_15x15.median_mag">0.669</td><td class="num" data-k="lk.runs.sphere_15x15.p95_mag">2.32</td><td class="num" data-k="lk.runs.sphere_15x15.epe">0.462</td><td class="num" data-k="lk.runs.sphere_15x15.seconds">0.001</td></tr>
 <tr><td>Sphere</td><td>21 × 21</td><td class="num" data-k="lk.runs.sphere_21x21.valid_fraction" data-f="pct">44.3%</td><td class="num" data-k="lk.runs.sphere_21x21.median_mag">0.611</td><td class="num" data-k="lk.runs.sphere_21x21.p95_mag">2.35</td><td class="num" data-k="lk.runs.sphere_21x21.epe">0.471</td><td class="num" data-k="lk.runs.sphere_21x21.seconds">0.001</td></tr>
 <tr><td>Corridor</td><td>15 × 15</td><td class="num" data-k="lk.runs.corridor_15x15.valid_fraction" data-f="pct">63.2%</td><td class="num" data-k="lk.runs.corridor_15x15.median_mag">1.2</td><td class="num" data-k="lk.runs.corridor_15x15.p95_mag">3.61</td><td class="num" data-k="lk.runs.corridor_15x15.epe">—</td><td class="num" data-k="lk.runs.corridor_15x15.seconds">0.002</td></tr>
@@ -381,11 +381,8 @@ error on the sphere's moving pixels where flow is computed (synth and corridor h
 <thead><tr><th>Setting</th><th>Value</th></tr></thead>
 <tbody>
 <tr><td>Eigenvalue threshold \(\tau\)</td><td>0.01 (handout default)</td></tr>
-<tr><td>Pre-smoothing</td><td data-k="derivatives.smoothing">None</td></tr>
-<tr><td>Spatial derivatives taken on</td><td data-k="derivatives.frames">I1</td></tr>
-<tr><td>Derivative filter</td><td data-k="derivatives.kernel">Central differences (I[x+1] − I[x−1]) / 2</td></tr>
 <tr><td>Window weighting</td><td>Uniform: plain sums over the w × h window (box filter × w·h)</td></tr>
-<tr><td>Image derivatives</td><td>Central differences on \(I_1\); \(I_t = I_2 - I_1\) (see <a href="#derivatives">Image derivatives</a>)</td></tr>
+<tr><td>Image derivatives</td><td>Central differences on \(I_1\); \(I_t = I_2 - I_1\); no pre-smoothing (see <a href="#derivatives">Image derivatives</a>)</td></tr>
 <tr><td>Image borders</td><td>Zero padding for the window sums: a window crossing the image edge sums only in-image pixels</td></tr>
 </tbody></table></div>
 <p><b>Why \(A^\top A\) must have rank 2.</b> \((u, v)\) is unique only if the 2 × 2 matrix
@@ -466,8 +463,7 @@ directions.</p>
   <li><b>Small windows:</b> few equations, so \(\lambda_{\min}\) is small. Few pixels pass the threshold and the flow
       is noisy. A small window stays local and mixes less across motion boundaries.</li>
   <li><b>Large windows:</b> more pixels pass and the flow is smoother, but the assumption of one motion per window
-      fails (rotation and expansion vary across it) and motion leaks across boundaries. At 31 × 31 it spreads onto the
-      sphere's background and the sphere error rises to 0.615 px.</li>
+      fails (rotation and expansion vary across it) and motion leaks across boundaries. On the sphere, the motion leaked onto the still background next to the rim grows from 0.17 px (15 × 15) to 0.25 px (31 × 31), and the sphere error rises to 0.615 px.</li>
   <li>15 × 15 gives the lowest sphere error. Run time does not depend on the window size (box filter).</li>
 </ul>
 </section>
@@ -627,10 +623,7 @@ v \leftarrow \bar v - I_y\,\frac{I_x \bar u + I_y \bar v + I_t}{\lambda n + I_x^
   <li>The price is the background, which should not move. Horn–Schunck gives it about 0.25 px of motion on average, 0.30 px just outside the rim and 0.42 px in the lower left, where the arrows visibly continue the sphere's
       motion. The smoothness term drags the sphere's motion outward, and the stripes cannot stop
       it because they only constrain motion across them.</li>
-  <li>Corridor: the walls are now filled in, so the expansion can be seen across the whole image rather than only at
-      textured spots. The motion is smallest near the far end of the corridor and grows toward
-      the image edges. Because it also answers on the blank walls, a smaller share of its vectors point outward than
-      with LK (71 % against 76 %). Around the posters on the right there are still a few long arrows in odd directions (95th percentile 6.5 px), from the same large-motion problem as LK.</li>
+  <li>Corridor: there is now a flow on the blank walls too, but it is weak there, because only the smoothness term sets it. The motion is smallest near the image centre (the far end of the corridor) and grows outward (median 1.1 px within 30 px of the centre, 1.6 px at 90–130 px). Because it also answers on the blank walls, a smaller share of its vectors point outward than with LK (71 % against 76 %). Around the posters and door frames on both sides there are still long arrows in odd directions (95th percentile 6.5 px), from the same large-motion problem as LK.</li>
   <li>Synth: dense and almost identical to LK (mean \((-0.27, +0.70)\) px).</li>
 </ul>
 

@@ -1,10 +1,4 @@
 {
-  "derivatives": {
-    "smoothing": "None",
-    "frames": "I1",
-    "kernel": "Central differences (I[x+1] \u2212 I[x\u22121]) / 2",
-    "hs": "Horn\u2013Schunck 2 \u00d7 2 \u00d7 2 cube on both frames"
-  },
   "lk": {
     "runs": {
       "synth_9x9": {
