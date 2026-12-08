@@ -176,6 +176,15 @@ table.checklist td:first-child { white-space: nowrap; }
 .hero-strip span { width: 22%; }
 td.num { text-align: right; }
 tr.chosen td { background: var(--ok-soft); }
+table.sweep th { text-align: center; }
+table.sweep th.num { text-align: right; font-weight: 500; font-size: 13px; }
+table.sweep tr.groups th { border-bottom: none; padding-bottom: 2px; }
+table.sweep th[rowspan] { text-align: left; vertical-align: bottom; }
+table.sweep th { position: static; }
+table.sweep .group { border-left: 1px solid var(--border); }
+table.sweep td:first-child { width: 1%; }
+table.sweep .best { font-weight: 700; }
+.table-note { font-size: 13px; color: var(--muted); margin: -6px 2px 16px; }
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
@@ -244,7 +253,7 @@ and with Horn–Schunck (Part B), on a synthetic texture, a rotating sphere and 
 </tbody></table></div>
 
 <h3 id="data">Data and preprocessing</h3>
-<p>As required, every frame is converted to grayscale (sphere: \(0.299R + 0.587G + 0.114B\)) and scaled to
+<p>Every frame is converted to grayscale (sphere: \(0.299R + 0.587G + 0.114B\)) and scaled to
 \([0, 1]\) by the file's maximum value (65535 for the 16-bit corridor frames).</p>
 <div class="grid-3">
   <figure class="plain"><a href="results/images/frames/synth_1.png" target="_blank" rel="noopener"><img src="results/images/frames/synth_1.png" alt="Synth frame 000"></a><figcaption><b>Synth</b> synth_000 → synth_001 · 128 × 128</figcaption></figure>
@@ -256,50 +265,12 @@ and with Horn–Schunck (Part B), on a synthetic texture, a rotating sphere and 
 share one factor. White-washed pixels are where Lucas–Kanade computed no flow.</p>
 
 <h3 id="derivatives">Image derivatives</h3>
-<p>Both methods depend entirely on the three derivatives \(I_x, I_y, I_t\), so before running the main experiments I
-checked whether a better way of computing them would help. The starting point is the simplest version: central
-differences \((I[x{+}1] - I[x{-}1])/2\) on the first frame for \(I_x, I_y\), and \(I_t = I_2 - I_1\). I then tried
-three changes, first one at a time and then together:</p>
+<p>Both methods use the same derivatives:</p>
 <ul>
-  <li><b>Blur:</b> smooth both frames with a small Gaussian (width σ) before differentiating, to reduce noise.</li>
-  <li><b>Frame average:</b> take \(I_x, I_y\) from \((I_1 + I_2)/2\) instead of \(I_1\). \(I_t = I_2 - I_1\) describes
-      the moment halfway between the frames, so this puts all three derivatives at the same moment.</li>
-  <li><b>Sobel:</b> replace the central difference with the Sobel filter (divided by 8 so the scale stays the same),
-      which also smooths slightly across the derivative direction.</li>
+  <li>\(I_x, I_y\): central differences \((I[x{+}1] - I[x{-}1])/2\) on the first frame \(I_1\).</li>
+  <li>\(I_t = I_2 - I_1\).</li>
+  <li>No smoothing or other pre-processing beyond the grayscale conversion and scaling above.</li>
 </ul>
-<p><b>How each setting is scored.</b></p>
-<ul>
-  <li><b>Sphere error</b> (the main score): only the sphere comes with a true flow field. This is the average distance,
-      in pixels, between the computed and the true flow vector over the sphere pixels that actually move, for LK
-      (15 × 15) and HS (λ = 10⁻³).</li>
-  <li><b>Synth coverage:</b> LK can look accurate simply by refusing to answer at difficult pixels, so I also report
-      the share of synth pixels where LK (9 × 9) computes a flow at all.</li>
-  <li><b>Corridor warp error</b> (a consistency check): the corridor has no true flow, so I move frame 2 back by the
-      computed flow and measure how far it is from frame 1, the mean \(|I_2(x{+}u, y{+}v) - I_1(x, y)|\). Lower is
-      better, but a flow can match the intensities without being the true motion, so this only backs up the sphere
-      score.</li>
-</ul>
-<p>Best values are in bold; the highlighted row is the setting used everywhere else on this page.</p>
-<!-- generated:study start -->
-<div class="table-wrap"><table>
-<thead><tr><th>Setting</th><th>Sphere LK error (px)</th><th>Sphere HS error (px)</th><th>Synth LK coverage</th><th>Corridor LK warp error</th><th>Corridor HS warp error</th></tr></thead>
-<tbody>
-<tr><td>Baseline</td><td class="num">0.462</td><td class="num">0.293</td><td class="num"><b>100%</b></td><td class="num">0.0706</td><td class="num">0.0483</td></tr>
-<tr><td>Sobel</td><td class="num">0.394</td><td class="num">0.243</td><td class="num">99%</td><td class="num">0.0712</td><td class="num">0.0478</td></tr>
-<tr><td>Frame average</td><td class="num">0.420</td><td class="num">0.208</td><td class="num">98%</td><td class="num">0.0561</td><td class="num">0.0358</td></tr>
-<tr><td>Blur σ = 0.5</td><td class="num">0.417</td><td class="num">0.253</td><td class="num">99%</td><td class="num">0.0700</td><td class="num">0.0472</td></tr>
-<tr><td>Frame average + Sobel</td><td class="num">0.353</td><td class="num">0.159</td><td class="num">96%</td><td class="num">0.0561</td><td class="num">0.0358</td></tr>
-<tr class="chosen"><td>Blur σ = 0.5 + frame average + Sobel (used)</td><td class="num">0.342</td><td class="num">0.147</td><td class="num">89%</td><td class="num">0.0537</td><td class="num">0.0346</td></tr>
-<tr><td>Blur σ = 1 + frame average + Sobel</td><td class="num"><b>0.327</b></td><td class="num"><b>0.140</b></td><td class="num">47%</td><td class="num"><b>0.0465</b></td><td class="num"><b>0.0330</b></td></tr>
-</tbody></table></div>
-<!-- generated:study end -->
-<p><b>What I took from it.</b> Each change on its own already lowers the sphere error, and they work best together:
-with all three, the error drops from 0.462 to 0.342 px for LK and from 0.293 to 0.147 px for HS. The catch is
-coverage. Blurring and Sobel both weaken the gradients, and because LK's threshold is a fixed number, fewer windows
-pass it. This shows most on the fine synth texture, where coverage falls to 89 % at σ = 0.5 and to 47 % at σ = 1.
-σ = 1 is slightly more accurate still, but it would leave half of the required synth plot empty. I therefore chose
-σ = 0.5 with the frame average and Sobel: it keeps almost all of the accuracy gain while LK still answers at about
-90 % of the synth pixels.</p>
 </section>
 
 <!-- ================================================================ PART A -->
@@ -321,42 +292,26 @@ constancy equations \(I_x u + I_y v + I_t = 0\) over the pixels of a window cent
 
 <h3 id="lk-code">Implementation</h3>
 <!-- code:start derivatives -->
-<div class="code-block"><div class="code-label"><span>Code · A, B</span><code>src/flow/derivatives.py</code> · <code>image_derivatives()</code></div><pre class="code"><code>def image_derivatives(I1, I2, smooth_sigma=SMOOTH_SIGMA, average_frames=AVERAGE_FRAMES, kernel=KERNEL):
+<div class="code-block"><div class="code-label"><span>Code · A, B</span><code>src/flow/derivatives.py</code> · <code>image_derivatives()</code></div><pre class="code"><code>def image_derivatives(I1, I2):
     """Return Ix, Iy, It (each H x W) for grayscale frames I1, I2 in [0, 1]."""
     I1 = np.asarray(I1, dtype=np.float64)
     I2 = np.asarray(I2, dtype=np.float64)
 
-    # 1. Optional blur of both frames: less noise, and the linear approximation holds for larger motion.
-    if smooth_sigma &gt; 0:
-        I1 = gaussian_filter(I1, smooth_sigma, mode="nearest")
-        I2 = gaussian_filter(I2, smooth_sigma, mode="nearest")
+    # Spatial derivatives of I1 by central differences (I[x+1] - I[x-1]) / 2 (axis 1 = x, axis 0 = y).
+    Ix = np.gradient(I1, axis=1)
+    Iy = np.gradient(I1, axis=0)
 
-    # 2. It = I2 - I1 estimates the derivative halfway between the frames; the frame average
-    #    puts Ix, Iy at the same moment.
-    I = 0.5 * (I1 + I2) if average_frames else I1
-
-    # 3. Spatial derivatives (axis 1 = x, axis 0 = y), both in intensity per pixel.
-    if kernel == "central":                 # (I[x+1] - I[x-1]) / 2
-        Ix = np.gradient(I, axis=1)
-        Iy = np.gradient(I, axis=0)
-    elif kernel == "sobel":                 # Sobel / 8: central difference, smoothed by [1, 2, 1] / 4 across it
-        diff, smooth = np.array([-0.5, 0.0, 0.5]), np.array([0.25, 0.5, 0.25])
-        Ix = correlate1d(correlate1d(I, diff, axis=1, mode="nearest"), smooth, axis=0, mode="nearest")
-        Iy = correlate1d(correlate1d(I, diff, axis=0, mode="nearest"), smooth, axis=1, mode="nearest")
-    else:
-        raise ValueError(f"unknown kernel {kernel!r}")
-
+    # Temporal derivative: frame difference.
     It = I2 - I1
     return Ix, Iy, It</code></pre></div>
 <!-- code:end -->
 <!-- code:start lk -->
-<div class="code-block"><div class="code-label"><span>Code · A</span><code>src/flow/lucas_kanade.py</code> · <code>optical_flow()</code></div><pre class="code"><code>def optical_flow(I1, I2, windowSize, threshold=THRESHOLD, deriv_opts=None):
+<div class="code-block"><div class="code-label"><span>Code · A</span><code>src/flow/lucas_kanade.py</code> · <code>optical_flow()</code></div><pre class="code"><code>def optical_flow(I1, I2, windowSize, threshold=THRESHOLD):
     """[u, v] = optical_flow(I1, I2, windowSize), windowSize = (width, height).
 
     u, v are NaN where the smallest eigenvalue of A^T A is below the threshold.
-    deriv_opts optionally overrides the image_derivatives settings.
     """
-    Ix, Iy, It = image_derivatives(I1, I2, **(deriv_opts or {}))
+    Ix, Iy, It = image_derivatives(I1, I2)
     w, h = windowSize
 
     # Window sums at every pixel (box filter x area; zero padding, so border windows sum only in-image pixels)
@@ -382,12 +337,12 @@ error on the sphere's moving pixels where flow is computed (synth and corridor h
 <div class="table-wrap"><table>
 <thead><tr><th>Pair</th><th>Window</th><th>Valid pixels</th><th>Median |flow| (px)</th><th>95th pct |flow| (px)</th><th>Error vs GT (px)</th><th>Time (s)</th></tr></thead>
 <tbody>
-<tr><td>Synth</td><td>9 × 9</td><td class="num" data-k="lk.runs.synth_9x9.valid_fraction" data-f="pct">88.7%</td><td class="num" data-k="lk.runs.synth_9x9.median_mag">1.17</td><td class="num" data-k="lk.runs.synth_9x9.p95_mag">1.69</td><td class="num" data-k="lk.runs.synth_9x9.epe">—</td><td class="num" data-k="lk.runs.synth_9x9.seconds">0.001</td></tr>
-<tr><td>Synth</td><td>15 × 15</td><td class="num" data-k="lk.runs.synth_15x15.valid_fraction" data-f="pct">99.9%</td><td class="num" data-k="lk.runs.synth_15x15.median_mag">1.18</td><td class="num" data-k="lk.runs.synth_15x15.p95_mag">1.69</td><td class="num" data-k="lk.runs.synth_15x15.epe">—</td><td class="num" data-k="lk.runs.synth_15x15.seconds">0.001</td></tr>
-<tr><td>Sphere</td><td>15 × 15</td><td class="num" data-k="lk.runs.sphere_15x15.valid_fraction" data-f="pct">31.2%</td><td class="num" data-k="lk.runs.sphere_15x15.median_mag">0.966</td><td class="num" data-k="lk.runs.sphere_15x15.p95_mag">2.48</td><td class="num" data-k="lk.runs.sphere_15x15.epe">0.342</td><td class="num" data-k="lk.runs.sphere_15x15.seconds">0.002</td></tr>
-<tr><td>Sphere</td><td>21 × 21</td><td class="num" data-k="lk.runs.sphere_21x21.valid_fraction" data-f="pct">43.4%</td><td class="num" data-k="lk.runs.sphere_21x21.median_mag">0.904</td><td class="num" data-k="lk.runs.sphere_21x21.p95_mag">2.47</td><td class="num" data-k="lk.runs.sphere_21x21.epe">0.376</td><td class="num" data-k="lk.runs.sphere_21x21.seconds">0.002</td></tr>
-<tr><td>Corridor</td><td>15 × 15</td><td class="num" data-k="lk.runs.corridor_15x15.valid_fraction" data-f="pct">51.6%</td><td class="num" data-k="lk.runs.corridor_15x15.median_mag">2.65</td><td class="num" data-k="lk.runs.corridor_15x15.p95_mag">6.47</td><td class="num" data-k="lk.runs.corridor_15x15.epe">—</td><td class="num" data-k="lk.runs.corridor_15x15.seconds">0.005</td></tr>
-<tr><td>Corridor</td><td>21 × 21</td><td class="num" data-k="lk.runs.corridor_21x21.valid_fraction" data-f="pct">70.8%</td><td class="num" data-k="lk.runs.corridor_21x21.median_mag">2.7</td><td class="num" data-k="lk.runs.corridor_21x21.p95_mag">6.04</td><td class="num" data-k="lk.runs.corridor_21x21.epe">—</td><td class="num" data-k="lk.runs.corridor_21x21.seconds">0.005</td></tr>
+<tr><td>Synth</td><td>9 × 9</td><td class="num" data-k="lk.runs.synth_9x9.valid_fraction" data-f="pct">99.8%</td><td class="num" data-k="lk.runs.synth_9x9.median_mag">0.832</td><td class="num" data-k="lk.runs.synth_9x9.p95_mag">1.06</td><td class="num" data-k="lk.runs.synth_9x9.epe">—</td><td class="num" data-k="lk.runs.synth_9x9.seconds">0.001</td></tr>
+<tr><td>Synth</td><td>15 × 15</td><td class="num" data-k="lk.runs.synth_15x15.valid_fraction" data-f="pct">100.0%</td><td class="num" data-k="lk.runs.synth_15x15.median_mag">0.841</td><td class="num" data-k="lk.runs.synth_15x15.p95_mag">1.02</td><td class="num" data-k="lk.runs.synth_15x15.epe">—</td><td class="num" data-k="lk.runs.synth_15x15.seconds">0</td></tr>
+<tr><td>Sphere</td><td>15 × 15</td><td class="num" data-k="lk.runs.sphere_15x15.valid_fraction" data-f="pct">33.0%</td><td class="num" data-k="lk.runs.sphere_15x15.median_mag">0.669</td><td class="num" data-k="lk.runs.sphere_15x15.p95_mag">2.32</td><td class="num" data-k="lk.runs.sphere_15x15.epe">0.462</td><td class="num" data-k="lk.runs.sphere_15x15.seconds">0.001</td></tr>
+<tr><td>Sphere</td><td>21 × 21</td><td class="num" data-k="lk.runs.sphere_21x21.valid_fraction" data-f="pct">44.3%</td><td class="num" data-k="lk.runs.sphere_21x21.median_mag">0.611</td><td class="num" data-k="lk.runs.sphere_21x21.p95_mag">2.35</td><td class="num" data-k="lk.runs.sphere_21x21.epe">0.471</td><td class="num" data-k="lk.runs.sphere_21x21.seconds">0.001</td></tr>
+<tr><td>Corridor</td><td>15 × 15</td><td class="num" data-k="lk.runs.corridor_15x15.valid_fraction" data-f="pct">63.2%</td><td class="num" data-k="lk.runs.corridor_15x15.median_mag">1.2</td><td class="num" data-k="lk.runs.corridor_15x15.p95_mag">3.61</td><td class="num" data-k="lk.runs.corridor_15x15.epe">—</td><td class="num" data-k="lk.runs.corridor_15x15.seconds">0.002</td></tr>
+<tr><td>Corridor</td><td>21 × 21</td><td class="num" data-k="lk.runs.corridor_21x21.valid_fraction" data-f="pct">79.2%</td><td class="num" data-k="lk.runs.corridor_21x21.median_mag">1.23</td><td class="num" data-k="lk.runs.corridor_21x21.p95_mag">3.25</td><td class="num" data-k="lk.runs.corridor_21x21.epe">—</td><td class="num" data-k="lk.runs.corridor_21x21.seconds">0.002</td></tr>
 </tbody></table></div>
 
 <h4>Synth: synth_000 → synth_001</h4>
@@ -414,9 +369,9 @@ error on the sphere's moving pixels where flow is computed (synth and corridor h
 <thead><tr><th>Setting</th><th>Value</th></tr></thead>
 <tbody>
 <tr><td>Eigenvalue threshold \(\tau\)</td><td>0.01 (handout default)</td></tr>
-<tr><td>Pre-smoothing</td><td data-k="derivatives.smoothing">Gaussian, σ = 0.5 px, on both frames</td></tr>
-<tr><td>Spatial derivatives taken on</td><td data-k="derivatives.frames">(I1 + I2) / 2</td></tr>
-<tr><td>Derivative filter</td><td data-k="derivatives.kernel">Sobel, divided by 8</td></tr>
+<tr><td>Pre-smoothing</td><td data-k="derivatives.smoothing">None</td></tr>
+<tr><td>Spatial derivatives taken on</td><td data-k="derivatives.frames">I1</td></tr>
+<tr><td>Derivative filter</td><td data-k="derivatives.kernel">Central differences (I[x+1] − I[x−1]) / 2</td></tr>
 <tr><td>Window weighting</td><td>Uniform: plain sums over the w × h window (box filter × w·h)</td></tr>
 <tr><td>Image borders</td><td>Windows are cut off at the image edge; only pixels inside the image are summed</td></tr>
 </tbody></table></div>
@@ -433,78 +388,73 @@ directions.</p>
 <h3 id="lk-works">Does it work well on these images?</h3>
 <p><b>Synth: yes.</b></p>
 <ul>
-  <li>The random texture has gradients in every direction, so nearly every window passes the threshold (88.7 % at
-      9 × 9, 99.9 % at 15 × 15). The few holes at 9 × 9 sit on smoother, low-contrast patches, where the gradients are
-      about 25 % weaker than elsewhere.</li>
-  <li>The arrows are not all the same: they point mostly downward, are short near the top (about 0.8 px on average)
-      and longer near the bottom (about 1.6 px), and turn down-left toward the bottom-left corner. The change is smooth
+  <li>The random texture has gradients in every direction, so nearly every window passes the threshold (99.8 % at 9 × 9, 100 % at 15 × 15). The few holes at 9 × 9 sit on smoother, low-contrast patches, where the gradients are about 30 % weaker than elsewhere.</li>
+  <li>The arrows are not all the same: they point mostly downward, are short near the top (about 0.6 px on average) and longer near the bottom (about 1.0 px), and turn down-left toward the bottom-left corner. The change is smooth
       across the whole image.</li>
-  <li>Both window sizes and Horn–Schunck give almost the same field. There is no ground truth for this pair, so this
-      agreement is the only check available.</li>
+  <li>Both window sizes and Horn–Schunck give almost the same field.</li>
 </ul>
 <p><b>Sphere: partly.</b></p>
 <ul>
   <li>Where LK answers, the arrows follow the true motion closely: the sphere turns to the right, slowly near the pole
-      at the top and fastest across its lower half. The error is 0.342 px (15 × 15) and 0.376 px (21 × 21), against an
+      at the top and fastest across its lower half. The error is 0.462 px (15 × 15) and 0.471 px (21 × 21), against an
       average true motion of 1.67 px.</li>
   <li>Large areas are left empty: the whole striped background and, at 15 × 15, the smooth bright patches on the
-      sphere, including a big one in the middle. The background stripes vary in only one direction, which matches the
-      aperture problem, so LK skips these pixels instead of guessing. At 21 × 21 the windows are big enough to reach
+      sphere, including a big one in the middle. The background stripes vary in only one direction (aperture problem), so \(\lambda_{\min}\) falls below the threshold there. At 21 × 21 the windows are big enough to reach
       some texture, and almost the whole sphere is filled.</li>
-  <li>The worst vectors are on the rim (0.67 px error within 10 px of the edge, against 0.15 px further inside), and LK
-      also reports about 0.3 px of motion on the still background just outside the sphere. My explanation is that
-      windows there contain both the moving sphere and the still background, and a single \((u, v)\) cannot describe
-      both.</li>
+  <li>The worst vectors are on the rim (0.85 px error within 10 px of the edge, against 0.21 px further inside; 15 × 15), and LK also reports about 0.2 px of motion on the still background just outside the sphere. Windows there contain both the moving sphere and the still background, and a single \((u, v)\) cannot describe both.</li>
 </ul>
 <p><b>Corridor: poorly.</b></p>
 <ul>
-  <li>Most of the scene is blank wall, ceiling and floor, so large areas stay empty (flow at 52 % / 71 % of
-      pixels).</li>
+  <li>Most of the scene is blank wall, ceiling and floor, so large areas stay empty (flow at 63 % / 79 % of pixels).</li>
   <li>Where there is texture, the pattern fits walking down a corridor: the left wall moves left, the ceiling pipes
-      move up and to the right, and the floor moves down. 84 % of the vectors (21 × 21) point away from the image
+      move up and to the right, and the floor moves down. 76 % of the vectors (21 × 21) point away from the image
       centre.</li>
   <li>The vectors are much less clean than on the other two pairs: around the posters and door frames, neighbouring
-      arrows often point in different directions or are far too long. The motion here is large (median 2.7 px,
-      95th percentile about 6 px), while LK assumes motions of about a pixel, which is likely the main cause.</li>
+      arrows often point in different directions or are far too long. The motion here is the largest of the three pairs (95th percentile about 3.6 px at 15 × 15, mostly near the image edges), beyond LK's assumption of motions of about a pixel.</li>
 </ul>
 
 <h3 id="lk-window">Small vs. large window</h3>
 <p>Each pair is run with 5 × 5 to 31 × 31 windows; plots of one pair share an arrow scale.</p>
 <details open><summary>Window sweep: synth</summary><div><div class="gallery">
-  <figure class="plain"><a href="results/images/sweep/lk_synth_5x5.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_5x5.png" alt="LK synth 5 by 5"></a><figcaption><b>5 × 5</b> valid <span data-k="lk.sweep.synth_5x5.valid_fraction" data-f="pct">3.7%</span></figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_synth_9x9.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_9x9.png" alt="LK synth 9 by 9"></a><figcaption><b>9 × 9</b> valid <span data-k="lk.sweep.synth_9x9.valid_fraction" data-f="pct">88.7%</span></figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_synth_15x15.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_15x15.png" alt="LK synth 15 by 15"></a><figcaption><b>15 × 15</b> valid <span data-k="lk.sweep.synth_15x15.valid_fraction" data-f="pct">99.9%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_synth_5x5.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_5x5.png" alt="LK synth 5 by 5"></a><figcaption><b>5 × 5</b> valid <span data-k="lk.sweep.synth_5x5.valid_fraction" data-f="pct">36.9%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_synth_9x9.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_9x9.png" alt="LK synth 9 by 9"></a><figcaption><b>9 × 9</b> valid <span data-k="lk.sweep.synth_9x9.valid_fraction" data-f="pct">99.8%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_synth_15x15.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_15x15.png" alt="LK synth 15 by 15"></a><figcaption><b>15 × 15</b> valid <span data-k="lk.sweep.synth_15x15.valid_fraction" data-f="pct">100.0%</span></figcaption></figure>
   <figure class="plain"><a href="results/images/sweep/lk_synth_21x21.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_21x21.png" alt="LK synth 21 by 21"></a><figcaption><b>21 × 21</b> valid <span data-k="lk.sweep.synth_21x21.valid_fraction" data-f="pct">100.0%</span></figcaption></figure>
   <figure class="plain"><a href="results/images/sweep/lk_synth_31x31.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_synth_31x31.png" alt="LK synth 31 by 31"></a><figcaption><b>31 × 31</b> valid <span data-k="lk.sweep.synth_31x31.valid_fraction" data-f="pct">100.0%</span></figcaption></figure>
 </div></div></details>
 <details><summary>Window sweep: sphere</summary><div><div class="gallery">
-  <figure class="plain"><a href="results/images/sweep/lk_sphere_5x5.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_5x5.png" alt="LK sphere 5 by 5"></a><figcaption><b>5 × 5</b> valid <span data-k="lk.sweep.sphere_5x5.valid_fraction" data-f="pct">0.5%</span> · error <span data-k="lk.sweep.sphere_5x5.epe">0.188</span> px</figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_sphere_9x9.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_9x9.png" alt="LK sphere 9 by 9"></a><figcaption><b>9 × 9</b> valid <span data-k="lk.sweep.sphere_9x9.valid_fraction" data-f="pct">8.0%</span> · error <span data-k="lk.sweep.sphere_9x9.epe">0.422</span> px</figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_sphere_15x15.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_15x15.png" alt="LK sphere 15 by 15"></a><figcaption><b>15 × 15</b> valid <span data-k="lk.sweep.sphere_15x15.valid_fraction" data-f="pct">31.2%</span> · error <span data-k="lk.sweep.sphere_15x15.epe">0.342</span> px</figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_sphere_21x21.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_21x21.png" alt="LK sphere 21 by 21"></a><figcaption><b>21 × 21</b> valid <span data-k="lk.sweep.sphere_21x21.valid_fraction" data-f="pct">43.4%</span> · error <span data-k="lk.sweep.sphere_21x21.epe">0.376</span> px</figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_sphere_31x31.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_31x31.png" alt="LK sphere 31 by 31"></a><figcaption><b>31 × 31</b> valid <span data-k="lk.sweep.sphere_31x31.valid_fraction" data-f="pct">51.8%</span> · error <span data-k="lk.sweep.sphere_31x31.epe">0.524</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_5x5.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_5x5.png" alt="LK sphere 5 by 5"></a><figcaption><b>5 × 5</b> valid <span data-k="lk.sweep.sphere_5x5.valid_fraction" data-f="pct">2.7%</span> · error <span data-k="lk.sweep.sphere_5x5.epe">0.857</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_9x9.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_9x9.png" alt="LK sphere 9 by 9"></a><figcaption><b>9 × 9</b> valid <span data-k="lk.sweep.sphere_9x9.valid_fraction" data-f="pct">12.2%</span> · error <span data-k="lk.sweep.sphere_9x9.epe">0.652</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_15x15.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_15x15.png" alt="LK sphere 15 by 15"></a><figcaption><b>15 × 15</b> valid <span data-k="lk.sweep.sphere_15x15.valid_fraction" data-f="pct">33.0%</span> · error <span data-k="lk.sweep.sphere_15x15.epe">0.462</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_21x21.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_21x21.png" alt="LK sphere 21 by 21"></a><figcaption><b>21 × 21</b> valid <span data-k="lk.sweep.sphere_21x21.valid_fraction" data-f="pct">44.3%</span> · error <span data-k="lk.sweep.sphere_21x21.epe">0.471</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_sphere_31x31.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_sphere_31x31.png" alt="LK sphere 31 by 31"></a><figcaption><b>31 × 31</b> valid <span data-k="lk.sweep.sphere_31x31.valid_fraction" data-f="pct">52.2%</span> · error <span data-k="lk.sweep.sphere_31x31.epe">0.615</span> px</figcaption></figure>
 </div></div></details>
 <details><summary>Window sweep: corridor</summary><div><div class="gallery">
-  <figure class="plain"><a href="results/images/sweep/lk_corridor_5x5.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_5x5.png" alt="LK corridor 5 by 5"></a><figcaption><b>5 × 5</b> valid <span data-k="lk.sweep.corridor_5x5.valid_fraction" data-f="pct">6.5%</span></figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_corridor_9x9.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_9x9.png" alt="LK corridor 9 by 9"></a><figcaption><b>9 × 9</b> valid <span data-k="lk.sweep.corridor_9x9.valid_fraction" data-f="pct">25.4%</span></figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_corridor_15x15.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_15x15.png" alt="LK corridor 15 by 15"></a><figcaption><b>15 × 15</b> valid <span data-k="lk.sweep.corridor_15x15.valid_fraction" data-f="pct">51.6%</span></figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_corridor_21x21.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_21x21.png" alt="LK corridor 21 by 21"></a><figcaption><b>21 × 21</b> valid <span data-k="lk.sweep.corridor_21x21.valid_fraction" data-f="pct">70.8%</span></figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/lk_corridor_31x31.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_31x31.png" alt="LK corridor 31 by 31"></a><figcaption><b>31 × 31</b> valid <span data-k="lk.sweep.corridor_31x31.valid_fraction" data-f="pct">89.7%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_5x5.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_5x5.png" alt="LK corridor 5 by 5"></a><figcaption><b>5 × 5</b> valid <span data-k="lk.sweep.corridor_5x5.valid_fraction" data-f="pct">11.6%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_9x9.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_9x9.png" alt="LK corridor 9 by 9"></a><figcaption><b>9 × 9</b> valid <span data-k="lk.sweep.corridor_9x9.valid_fraction" data-f="pct">33.7%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_15x15.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_15x15.png" alt="LK corridor 15 by 15"></a><figcaption><b>15 × 15</b> valid <span data-k="lk.sweep.corridor_15x15.valid_fraction" data-f="pct">63.2%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_21x21.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_21x21.png" alt="LK corridor 21 by 21"></a><figcaption><b>21 × 21</b> valid <span data-k="lk.sweep.corridor_21x21.valid_fraction" data-f="pct">79.2%</span></figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/lk_corridor_31x31.png" target="_blank" rel="noopener"><img src="results/images/sweep/lk_corridor_31x31.png" alt="LK corridor 31 by 31"></a><figcaption><b>31 × 31</b> valid <span data-k="lk.sweep.corridor_31x31.valid_fraction" data-f="pct">94.4%</span></figcaption></figure>
 </div></div></details>
-<div class="table-wrap"><table>
-<thead><tr><th>Window</th><th>5 × 5</th><th>9 × 9</th><th>15 × 15</th><th>21 × 21</th><th>31 × 31</th></tr></thead>
+<div class="table-wrap"><table class="sweep">
+<thead>
+<tr class="groups"><th rowspan="2">Window</th><th class="group">Synth</th><th class="group" colspan="2">Sphere</th><th class="group">Corridor</th></tr>
+<tr><th class="num group">Valid pixels</th><th class="num group">Valid pixels</th><th class="num">Error vs GT (px)</th><th class="num group">Valid pixels</th></tr>
+</thead>
 <tbody>
-<tr><td>Synth coverage</td><td class="num" data-k="lk.sweep.synth_5x5.valid_fraction" data-f="pct">3.7%</td><td class="num" data-k="lk.sweep.synth_9x9.valid_fraction" data-f="pct">88.7%</td><td class="num" data-k="lk.sweep.synth_15x15.valid_fraction" data-f="pct">99.9%</td><td class="num" data-k="lk.sweep.synth_21x21.valid_fraction" data-f="pct">100.0%</td><td class="num" data-k="lk.sweep.synth_31x31.valid_fraction" data-f="pct">100.0%</td></tr>
-<tr><td>Sphere coverage</td><td class="num" data-k="lk.sweep.sphere_5x5.valid_fraction" data-f="pct">0.5%</td><td class="num" data-k="lk.sweep.sphere_9x9.valid_fraction" data-f="pct">8.0%</td><td class="num" data-k="lk.sweep.sphere_15x15.valid_fraction" data-f="pct">31.2%</td><td class="num" data-k="lk.sweep.sphere_21x21.valid_fraction" data-f="pct">43.4%</td><td class="num" data-k="lk.sweep.sphere_31x31.valid_fraction" data-f="pct">51.8%</td></tr>
-<tr><td>Sphere error (px)</td><td class="num">only 0.5 % of pixels</td><td class="num" data-k="lk.sweep.sphere_9x9.epe">0.422</td><td class="num" data-k="lk.sweep.sphere_15x15.epe">0.342</td><td class="num" data-k="lk.sweep.sphere_21x21.epe">0.376</td><td class="num" data-k="lk.sweep.sphere_31x31.epe">0.524</td></tr>
-<tr><td>Corridor coverage</td><td class="num" data-k="lk.sweep.corridor_5x5.valid_fraction" data-f="pct">6.5%</td><td class="num" data-k="lk.sweep.corridor_9x9.valid_fraction" data-f="pct">25.4%</td><td class="num" data-k="lk.sweep.corridor_15x15.valid_fraction" data-f="pct">51.6%</td><td class="num" data-k="lk.sweep.corridor_21x21.valid_fraction" data-f="pct">70.8%</td><td class="num" data-k="lk.sweep.corridor_31x31.valid_fraction" data-f="pct">89.7%</td></tr>
+<tr><td>5 × 5</td><td class="num group" data-k="lk.sweep.synth_5x5.valid_fraction" data-f="pct">36.9%</td><td class="num group" data-k="lk.sweep.sphere_5x5.valid_fraction" data-f="pct">2.7%</td><td class="num"><span data-k="lk.sweep.sphere_5x5.epe">0.857</span></td><td class="num group" data-k="lk.sweep.corridor_5x5.valid_fraction" data-f="pct">11.6%</td></tr>
+<tr><td>9 × 9</td><td class="num group" data-k="lk.sweep.synth_9x9.valid_fraction" data-f="pct">99.8%</td><td class="num group" data-k="lk.sweep.sphere_9x9.valid_fraction" data-f="pct">12.2%</td><td class="num"><span data-k="lk.sweep.sphere_9x9.epe">0.652</span></td><td class="num group" data-k="lk.sweep.corridor_9x9.valid_fraction" data-f="pct">33.7%</td></tr>
+<tr><td>15 × 15</td><td class="num group" data-k="lk.sweep.synth_15x15.valid_fraction" data-f="pct">100.0%</td><td class="num group" data-k="lk.sweep.sphere_15x15.valid_fraction" data-f="pct">33.0%</td><td class="num"><span class="best" data-k="lk.sweep.sphere_15x15.epe">0.462</span></td><td class="num group" data-k="lk.sweep.corridor_15x15.valid_fraction" data-f="pct">63.2%</td></tr>
+<tr><td>21 × 21</td><td class="num group" data-k="lk.sweep.synth_21x21.valid_fraction" data-f="pct">100.0%</td><td class="num group" data-k="lk.sweep.sphere_21x21.valid_fraction" data-f="pct">44.3%</td><td class="num"><span data-k="lk.sweep.sphere_21x21.epe">0.471</span></td><td class="num group" data-k="lk.sweep.corridor_21x21.valid_fraction" data-f="pct">79.2%</td></tr>
+<tr><td>31 × 31</td><td class="num group" data-k="lk.sweep.synth_31x31.valid_fraction" data-f="pct">100.0%</td><td class="num group" data-k="lk.sweep.sphere_31x31.valid_fraction" data-f="pct">52.2%</td><td class="num"><span data-k="lk.sweep.sphere_31x31.epe">0.615</span></td><td class="num group" data-k="lk.sweep.corridor_31x31.valid_fraction" data-f="pct">94.4%</td></tr>
 </tbody></table></div>
+<p class="table-note">Valid pixels: share of the image where \(\lambda_{\min} \ge \tau\). Error vs GT: mean endpoint error over the moving sphere pixels where flow is computed; lowest in bold.</p>
 <ul>
   <li><b>Small windows:</b> few equations, so \(\lambda_{\min}\) is small. Few pixels pass the threshold and the flow
-      is noisy. In principle a small window stays local and mixes less across motion boundaries.</li>
+      is noisy. A small window stays local and mixes less across motion boundaries.</li>
   <li><b>Large windows:</b> more pixels pass and the flow is smoother, but the assumption of one motion per window
       fails (rotation and expansion vary across it) and motion leaks across boundaries. At 31 × 31 it spreads onto the
-      sphere's background and the sphere error rises to 0.524 px.</li>
+      sphere's background and the sphere error rises to 0.615 px.</li>
   <li>15 × 15 gives the lowest sphere error. Run time does not depend on the window size (box filter).</li>
 </ul>
 </section>
@@ -516,7 +466,7 @@ directions.</p>
 constancy and is smooth, by minimising one global energy.</p>
 
 <h3 id="hs-method">Method</h3>
-<p>The energy from the handout (its data term is missing \(u\); corrected here):</p>
+<p>The Horn–Schunck energy:</p>
 <div class="math">$$\begin{aligned}
 E = {} & \sum_x \sum_y \left( I_x u + I_y v + I_t \right)^2 \\
 & + \lambda \sum_x \sum_y \Big\{ [u(x{+}1,y) - u(x,y)]^2 + [u(x,y{+}1) - u(x,y)]^2 + [v(x{+}1,y) - v(x,y)]^2 + [v(x,y{+}1) - v(x,y)]^2 \Big\}
@@ -528,19 +478,11 @@ I_y\,(I_x u + I_y v + I_t) + \lambda \sum_{q \in N} (v - v_q) = 0.$$</div>
 <p>Holding the neighbour averages \(\bar u, \bar v\) fixed gives the classic (Jacobi) update</p>
 <div class="math">$$u \leftarrow \bar u - I_x\,\frac{I_x \bar u + I_y \bar v + I_t}{\lambda n + I_x^2 + I_y^2},\qquad
 v \leftarrow \bar v - I_y\,\frac{I_x \bar u + I_y \bar v + I_t}{\lambda n + I_x^2 + I_y^2}.$$</div>
-<p><b>Solver.</b> The update above is the textbook way to minimise \(E\), but it did not work in practice here. With
-intensities in \([0, 1]\) the gradient term \(I_x^2 + I_y^2\) is only about \(10^{-3}\), while \(\lambda n\) is 600 at
-λ = 150, so each step changes the flow by a tiny amount, and information spreads only one pixel per step. When I ran it
-on the sphere for 10,000 iterations, the result was still about as far from the true minimum as an all-zero flow.
-Because \(E\) is quadratic, setting its derivatives to zero gives one large linear system with two unknowns per pixel.
-I solve that system with the conjugate gradient method, a standard iterative solver for this kind of system, and use
-the same denominator \(\lambda n + I_x^2 + I_y^2\) to speed it up (as a preconditioner). It minimises exactly the same
-energy: on all three pairs its result has the same energy as a direct sparse solver to five decimals, and it takes
-0.01–1.2 s.</p>
+<p><b>Solver.</b> With intensities in \([0, 1]\), \(I_x^2 + I_y^2\) is typically below \(10^{-3}\) while \(\lambda n = 600\) at λ = 150, so the Jacobi update changes the flow very little per step: after 10,000 iterations on the sphere its energy is still close to that of zero flow. Since \(E\) is quadratic, the equations above form one sparse linear system, which I solve with conjugate gradient, preconditioned by \(\lambda n + I_x^2 + I_y^2\). It minimises the same energy and takes 0.01–1.2 s.</p>
 
 <h3 id="hs-code">Implementation</h3>
 <!-- code:start hs -->
-<div class="code-block"><div class="code-label"><span>Code · B</span><code>src/flow/horn_schunck.py</code> · <code>horn_schunck()</code></div><pre class="code"><code>def horn_schunck(I1, I2, lam=LAMBDA, n_iter=2000, tol=1e-6, solver=HS_SOLVER, deriv_opts=None):
+<div class="code-block"><div class="code-label"><span>Code · B</span><code>src/flow/horn_schunck.py</code> · <code>horn_schunck()</code></div><pre class="code"><code>def horn_schunck(I1, I2, lam=LAMBDA, n_iter=2000, tol=1e-6, solver=HS_SOLVER):
     """[u, v] = horn_schunck(I1, I2, lam): minimise the PDF's energy
 
         E = sum (Ix*u + Iy*v + It)^2 + lam * sum (squared differences of u and v between 4-neighbours)
@@ -550,7 +492,7 @@ energy: on all three pairs its result has the same energy as a direct sparse sol
         Iy (Ix u + Iy v + It) + lam * sum_N (v - v_q) = 0
     a sparse linear system solved by conjugate gradient ("cg") or the classic Jacobi update ("jacobi").
     """
-    Ix, Iy, It = image_derivatives(I1, I2, **(deriv_opts or {}))
+    Ix, Iy, It = image_derivatives(I1, I2)
     n = neighbour_sum(np.ones_like(Ix))         # 4 inside, 3 on an edge, 2 at a corner
     denom = lam * n + Ix ** 2 + Iy ** 2
     u, v = np.zeros_like(Ix), np.zeros_like(Ix)
@@ -596,17 +538,17 @@ energy: on all three pairs its result has the same energy as a direct sparse sol
 <!-- code:end -->
 
 <h3 id="hs-plots">Quiver plots</h3>
-<p>All three pairs at the handout's λ = 150 and at λ = 10⁻³, a value suited to intensities in \([0, 1]\) (see
+<p>All three pairs at λ = 150 and at λ = 10⁻³ (see
 <a href="#hs-lambda">small vs. large λ</a>).</p>
 <div class="table-wrap"><table>
 <thead><tr><th>Pair</th><th>λ</th><th>Median |flow| (px)</th><th>95th pct |flow| (px)</th><th>Error vs GT (px)</th><th>Time (s)</th></tr></thead>
 <tbody>
-<tr><td>Synth</td><td>150</td><td class="num" data-k="hs.runs.synth.median_mag">1.02</td><td class="num" data-k="hs.runs.synth.p95_mag">1.03</td><td class="num" data-k="hs.runs.synth.epe">—</td><td class="num" data-k="hs.runs.synth.seconds">0.263</td></tr>
-<tr><td>Sphere</td><td>150</td><td class="num" data-k="hs.runs.sphere.median_mag">0.191</td><td class="num" data-k="hs.runs.sphere.p95_mag">0.193</td><td class="num" data-k="hs.runs.sphere.epe">1.54</td><td class="num" data-k="hs.runs.sphere.seconds">0.978</td></tr>
-<tr><td>Corridor</td><td>150</td><td class="num" data-k="hs.runs.corridor.median_mag">0.38</td><td class="num" data-k="hs.runs.corridor.p95_mag">0.489</td><td class="num" data-k="hs.runs.corridor.epe">—</td><td class="num" data-k="hs.runs.corridor.seconds">1.81</td></tr>
-<tr><td>Synth</td><td>10⁻³</td><td class="num" data-k="hs.tuned.synth.median_mag">1.21</td><td class="num" data-k="hs.tuned.synth.p95_mag">1.84</td><td class="num" data-k="hs.tuned.synth.epe">—</td><td class="num" data-k="hs.tuned.synth.seconds">0.02</td></tr>
-<tr><td>Sphere</td><td>10⁻³</td><td class="num" data-k="hs.tuned.sphere.median_mag">0.474</td><td class="num" data-k="hs.tuned.sphere.p95_mag">2.27</td><td class="num" data-k="hs.tuned.sphere.epe">0.147</td><td class="num" data-k="hs.tuned.sphere.seconds">0.269</td></tr>
-<tr><td>Corridor</td><td>10⁻³</td><td class="num" data-k="hs.tuned.corridor.median_mag">2.08</td><td class="num" data-k="hs.tuned.corridor.p95_mag">8.59</td><td class="num" data-k="hs.tuned.corridor.epe">—</td><td class="num" data-k="hs.tuned.corridor.seconds">0.224</td></tr>
+<tr><td>Synth</td><td>150</td><td class="num" data-k="hs.runs.synth.median_mag">0.743</td><td class="num" data-k="hs.runs.synth.p95_mag">0.745</td><td class="num" data-k="hs.runs.synth.epe">—</td><td class="num" data-k="hs.runs.synth.seconds">0.172</td></tr>
+<tr><td>Sphere</td><td>150</td><td class="num" data-k="hs.runs.sphere.median_mag">0.153</td><td class="num" data-k="hs.runs.sphere.p95_mag">0.155</td><td class="num" data-k="hs.runs.sphere.epe">1.56</td><td class="num" data-k="hs.runs.sphere.seconds">0.607</td></tr>
+<tr><td>Corridor</td><td>150</td><td class="num" data-k="hs.runs.corridor.median_mag">0.133</td><td class="num" data-k="hs.runs.corridor.p95_mag">0.237</td><td class="num" data-k="hs.runs.corridor.epe">—</td><td class="num" data-k="hs.runs.corridor.seconds">1.17</td></tr>
+<tr><td>Synth</td><td>10⁻³</td><td class="num" data-k="hs.tuned.synth.median_mag">0.808</td><td class="num" data-k="hs.tuned.synth.p95_mag">1.18</td><td class="num" data-k="hs.tuned.synth.epe">—</td><td class="num" data-k="hs.tuned.synth.seconds">0.009</td></tr>
+<tr><td>Sphere</td><td>10⁻³</td><td class="num" data-k="hs.tuned.sphere.median_mag">0.347</td><td class="num" data-k="hs.tuned.sphere.p95_mag">2.14</td><td class="num" data-k="hs.tuned.sphere.epe">0.293</td><td class="num" data-k="hs.tuned.sphere.seconds">0.202</td></tr>
+<tr><td>Corridor</td><td>10⁻³</td><td class="num" data-k="hs.tuned.corridor.median_mag">1.58</td><td class="num" data-k="hs.tuned.corridor.p95_mag">8.56</td><td class="num" data-k="hs.tuned.corridor.epe">—</td><td class="num" data-k="hs.tuned.corridor.seconds">0.19</td></tr>
 </tbody></table></div>
 <h4>λ = 150 (handout)</h4>
 <div class="grid-3">
@@ -631,7 +573,7 @@ energy: on all three pairs its result has the same energy as a direct sparse sol
 <tr><td>Solver</td><td data-k="hs.solver_label">Preconditioned conjugate gradient on the linear system ∂E/∂u = ∂E/∂v = 0</td></tr>
 <tr><td>Iterations / stopping rule</td><td>At most 2000; CG stops when the residual has dropped by 10⁻⁶</td></tr>
 <tr><td>Initial flow</td><td>u = v = 0</td></tr>
-<tr><td>Image borders</td><td>Smoothness only between neighbours inside the image (n = 4 / 3 / 2), exactly as in E</td></tr>
+<tr><td>Image borders</td><td>Smoothness only between neighbours inside the image (n = 4 / 3 / 2), as in E</td></tr>
 </tbody></table></div>
 
 <h3 id="hs-works">Does it work well on these images?</h3>
@@ -640,37 +582,35 @@ energy: on all three pairs its result has the same energy as a direct sparse sol
   <li>Every plot shows nearly the same small arrow repeated over the whole image, including the sphere's still background and
       the corridor walls. The smoothness term outweighs the data term by far (see the solver note above), so the best
       the method can do is one shared translation.</li>
-  <li>Sphere: about 0.19 px everywhere, so the error (1.54 px) is barely better than answering "no motion"
+  <li>Sphere: about 0.15 px everywhere, so the error (1.56 px) is barely better than answering "no motion"
       (1.67 px).</li>
-  <li>Corridor: a uniform drift of about 0.4 px; the outward expansion is lost completely.</li>
-  <li>Synth: a uniform 1.02 px, so even here the change in speed from top to bottom disappears.</li>
+  <li>Corridor: a uniform leftward drift of about 0.14 px; the outward expansion is lost completely.</li>
+  <li>Synth: a uniform 0.74 px, so even here the change in speed from top to bottom disappears.</li>
 </ul>
 <p><b>λ = 10⁻³: largely yes.</b></p>
 <ul>
   <li>Sphere: the field now looks like the ground truth (rightward, faster in the lower half), and it is dense: the
-      smooth patches LK had to skip are filled in from their textured neighbours. The error, 0.147 px over all moving
-      pixels, is less than half of LK's 0.342 px, which LK only reaches on the pixels it chose to answer.</li>
-  <li>The price is the background, which should not move. Horn–Schunck gives it about 0.36 px of motion on average,
-      0.49 px just outside the rim and 0.67 px in the lower left, where the arrows visibly continue the sphere's
-      motion. My reading is that the smoothness term drags the sphere's motion outward, and the stripes cannot stop
+      smooth patches LK had to skip are filled in from their textured neighbours. The error, 0.293 px over all moving pixels, is about a third lower than LK's 0.462 px, which LK only reaches on the pixels it chose to answer.</li>
+  <li>The price is the background, which should not move. Horn–Schunck gives it about 0.25 px of motion on average, 0.26 px just outside the rim and 0.41 px in the lower left, where the arrows visibly continue the sphere's
+      motion. The smoothness term drags the sphere's motion outward, and the stripes cannot stop
       it because they only constrain motion across them.</li>
   <li>Corridor: the walls are now filled in, so the expansion can be seen across the whole image rather than only at
-      textured spots. The motion is smallest near the far end of the corridor (around x = 112, y = 87) and grows toward
+      textured spots. The motion is smallest near the far end of the corridor and grows toward
       the image edges. Because it also answers on the blank walls, a smaller share of its vectors point outward than
-      with LK (76 % against 84 %). Around the posters on the right there are still a few long arrows in odd directions (95th percentile
-      8.6 px), probably the same large-motion problem as with LK.</li>
-  <li>Synth: dense and almost identical to LK (mean \((-0.44, +1.02)\) px).</li>
+      with LK (65 % against 76 %). Around the posters on the right there are still a few long arrows in odd directions (95th percentile
+      8.6 px), from the same large-motion problem as LK.</li>
+  <li>Synth: dense and almost identical to LK (mean \((-0.27, +0.68)\) px).</li>
 </ul>
 
 <h3 id="hs-lambda">Small vs. large λ</h3>
 <p>Each pair is run with λ = 10⁻⁴ to 150; plots of one pair share an arrow scale.</p>
 <details open><summary>λ sweep: sphere</summary><div><div class="gallery">
-  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.0001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.0001.png" alt="HS sphere lambda 0.0001"></a><figcaption><b>λ = 10⁻⁴</b> error <span data-k="hs.sweep.sphere_lam0.0001.epe">0.133</span> px</figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.001.png" alt="HS sphere lambda 0.001"></a><figcaption><b>λ = 10⁻³</b> error <span data-k="hs.sweep.sphere_lam0.001.epe">0.147</span> px</figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.01.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.01.png" alt="HS sphere lambda 0.01"></a><figcaption><b>λ = 10⁻²</b> error <span data-k="hs.sweep.sphere_lam0.01.epe">0.311</span> px</figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.1.png" alt="HS sphere lambda 0.1"></a><figcaption><b>λ = 10⁻¹</b> error <span data-k="hs.sweep.sphere_lam0.1.epe">0.84</span> px</figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam1.png" alt="HS sphere lambda 1"></a><figcaption><b>λ = 1</b> error <span data-k="hs.sweep.sphere_lam1.epe">1.36</span> px</figcaption></figure>
-  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam150.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam150.png" alt="HS sphere lambda 150"></a><figcaption><b>λ = 150</b> error <span data-k="hs.sweep.sphere_lam150.epe">1.54</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.0001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.0001.png" alt="HS sphere lambda 0.0001"></a><figcaption><b>λ = 10⁻⁴</b> error <span data-k="hs.sweep.sphere_lam0.0001.epe">0.346</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.001.png" alt="HS sphere lambda 0.001"></a><figcaption><b>λ = 10⁻³</b> error <span data-k="hs.sweep.sphere_lam0.001.epe">0.293</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.01.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.01.png" alt="HS sphere lambda 0.01"></a><figcaption><b>λ = 10⁻²</b> error <span data-k="hs.sweep.sphere_lam0.01.epe">0.419</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam0.1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam0.1.png" alt="HS sphere lambda 0.1"></a><figcaption><b>λ = 10⁻¹</b> error <span data-k="hs.sweep.sphere_lam0.1.epe">0.897</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam1.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam1.png" alt="HS sphere lambda 1"></a><figcaption><b>λ = 1</b> error <span data-k="hs.sweep.sphere_lam1.epe">1.38</span> px</figcaption></figure>
+  <figure class="plain"><a href="results/images/sweep/hs_sphere_lam150.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_sphere_lam150.png" alt="HS sphere lambda 150"></a><figcaption><b>λ = 150</b> error <span data-k="hs.sweep.sphere_lam150.epe">1.56</span> px</figcaption></figure>
 </div></div></details>
 <details><summary>λ sweep: synth</summary><div><div class="gallery">
   <figure class="plain"><a href="results/images/sweep/hs_synth_lam0.0001.png" target="_blank" rel="noopener"><img src="results/images/sweep/hs_synth_lam0.0001.png" alt="HS synth lambda 0.0001"></a><figcaption><b>λ = 10⁻⁴</b></figcaption></figure>
@@ -691,19 +631,15 @@ energy: on all three pairs its result has the same energy as a direct sparse sol
 <div class="table-wrap"><table>
 <thead><tr><th>λ</th><th>10⁻⁴</th><th>10⁻³</th><th>10⁻²</th><th>10⁻¹</th><th>1</th><th>150</th></tr></thead>
 <tbody>
-<tr><td>Sphere error (px)</td><td class="num" data-k="hs.sweep.sphere_lam0.0001.epe">0.133</td><td class="num" data-k="hs.sweep.sphere_lam0.001.epe">0.147</td><td class="num" data-k="hs.sweep.sphere_lam0.01.epe">0.311</td><td class="num" data-k="hs.sweep.sphere_lam0.1.epe">0.84</td><td class="num" data-k="hs.sweep.sphere_lam1.epe">1.36</td><td class="num" data-k="hs.sweep.sphere_lam150.epe">1.54</td></tr>
-<tr><td>Corridor 95th pct |flow| (px)</td><td class="num" data-k="hs.sweep.corridor_lam0.0001.p95_mag">16.5</td><td class="num" data-k="hs.sweep.corridor_lam0.001.p95_mag">8.59</td><td class="num" data-k="hs.sweep.corridor_lam0.01.p95_mag">4.8</td><td class="num" data-k="hs.sweep.corridor_lam0.1.p95_mag">3.8</td><td class="num" data-k="hs.sweep.corridor_lam1.p95_mag">2.91</td><td class="num" data-k="hs.sweep.corridor_lam150.p95_mag">0.489</td></tr>
-<tr><td>Corridor time (s)</td><td class="num" data-k="hs.sweep.corridor_lam0.0001.seconds">0.373</td><td class="num" data-k="hs.sweep.corridor_lam0.001.seconds">0.224</td><td class="num" data-k="hs.sweep.corridor_lam0.01.seconds">0.307</td><td class="num" data-k="hs.sweep.corridor_lam0.1.seconds">0.523</td><td class="num" data-k="hs.sweep.corridor_lam1.seconds">0.864</td><td class="num" data-k="hs.sweep.corridor_lam150.seconds">1.81</td></tr>
+<tr><td>Sphere error (px)</td><td class="num" data-k="hs.sweep.sphere_lam0.0001.epe">0.346</td><td class="num" data-k="hs.sweep.sphere_lam0.001.epe">0.293</td><td class="num" data-k="hs.sweep.sphere_lam0.01.epe">0.419</td><td class="num" data-k="hs.sweep.sphere_lam0.1.epe">0.897</td><td class="num" data-k="hs.sweep.sphere_lam1.epe">1.38</td><td class="num" data-k="hs.sweep.sphere_lam150.epe">1.56</td></tr>
+<tr><td>Corridor 95th pct |flow| (px)</td><td class="num" data-k="hs.sweep.corridor_lam0.0001.p95_mag">18.1</td><td class="num" data-k="hs.sweep.corridor_lam0.001.p95_mag">8.56</td><td class="num" data-k="hs.sweep.corridor_lam0.01.p95_mag">3.15</td><td class="num" data-k="hs.sweep.corridor_lam0.1.p95_mag">1.88</td><td class="num" data-k="hs.sweep.corridor_lam1.p95_mag">1.39</td><td class="num" data-k="hs.sweep.corridor_lam150.p95_mag">0.237</td></tr>
+<tr><td>Corridor time (s)</td><td class="num" data-k="hs.sweep.corridor_lam0.0001.seconds">0.379</td><td class="num" data-k="hs.sweep.corridor_lam0.001.seconds">0.19</td><td class="num" data-k="hs.sweep.corridor_lam0.01.seconds">0.178</td><td class="num" data-k="hs.sweep.corridor_lam0.1.seconds">0.271</td><td class="num" data-k="hs.sweep.corridor_lam1.seconds">0.481</td><td class="num" data-k="hs.sweep.corridor_lam150.seconds">1.16</td></tr>
 </tbody></table></div>
 <ul>
-  <li><b>Small λ:</b> the result follows the data closely but is noisy (corridor 95th percentile 16.5 px at
-      10⁻⁴).</li>
+  <li><b>Small λ:</b> the result follows the data closely but is noisy (corridor 95th percentile 18.1 px at 10⁻⁴).</li>
   <li><b>Large λ:</b> smooth and stable, but it shrinks the flow and blurs boundaries; at λ = 150 the whole image
       moves as one. Above 10⁻³ it also takes longer to converge.</li>
-  <li>λ plays the role of LK's window size: both decide how far information is shared between pixels. My guess is
-      that the handout's λ = 150 was meant for 0–255 intensities (the handout does not say). Rescaled to
-      \([0, 1]\), it becomes \(150/255^2 \approx 2.3\times10^{-3}\), close to the tuned 10⁻³. λ = 10⁻⁴ is slightly more
-      accurate on the sphere but much noisier on the corridor, so I kept 10⁻³.</li>
+  <li>λ plays the role of LK's window size: both decide how far information is shared between pixels. The data term scales with intensity squared, so λ = 150 on 0–255 intensities equals \(150/255^2 \approx 2.3\times10^{-3}\) on \([0, 1]\) intensities, close to 10⁻³, which gives the lowest sphere error in the sweep.</li>
 </ul>
 </section>
 
@@ -718,11 +654,10 @@ energy: on all three pairs its result has the same energy as a direct sparse sol
 <tr><td>Flat and edge regions</td><td>Rejected (aperture problem made explicit)</td><td>Filled in from neighbours by the smoothness term</td></tr>
 <tr><td>Motion boundaries</td><td>Mixed only within one window</td><td>Smoothness pulls motion across the boundary (sphere rim)</td></tr>
 <tr><td>Parameter</td><td>Window size and threshold</td><td>λ, which depends on the intensity scale (150 vs. 10⁻³)</td></tr>
-<tr><td>Sphere error</td><td>0.342 px on the ~75 % of moving pixels it answers (15 × 15)</td><td>0.147 px on all moving pixels (λ = 10⁻³)</td></tr>
+<tr><td>Sphere error</td><td>0.462 px on the ~77 % of moving pixels it answers (15 × 15)</td><td>0.293 px on all moving pixels (λ = 10⁻³)</td></tr>
 <tr><td>Run time</td><td>Under 0.01 s</td><td>0.01–1.2 s</td></tr>
 </tbody></table></div>
-<p>Both rely on the same linearised brightness constancy, which is probably why both struggle with the large
-motions in the corridor.</p>
+<p>Both rely on the same linearised brightness constancy, so both struggle with the large motions in the corridor.</p>
 </section>
 
 </main>

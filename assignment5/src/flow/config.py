@@ -15,11 +15,6 @@ LAMBDA = 150.0          # HS: smoothness weight (PDF starting value)
 LAMBDA_TUNED = 1e-3     # HS: weight suited to intensities in [0, 1]
 HS_SOLVER = "cg"        # HS: "cg" (conjugate gradient) or "jacobi" (classic update)
 
-# Image derivatives, shared by LK and HS (chosen with the derivative study below)
-SMOOTH_SIGMA = 0.5      # Gaussian blur of both frames, in pixels (0 = off)
-AVERAGE_FRAMES = True   # spatial derivatives of (I1 + I2) / 2 instead of I1
-KERNEL = "sobel"        # "central" or "sobel"
-
 
 @dataclass(frozen=True)
 class Pair:
@@ -38,14 +33,3 @@ PAIRS = (
 
 WINDOW_SWEEP = ((5, 5), (9, 9), (15, 15), (21, 21), (31, 31))
 LAMBDA_SWEEP = (1e-4, 1e-3, 1e-2, 1e-1, 1.0, 150.0)
-
-# Derivative study: each change on its own, then combined. (label, smooth_sigma, average_frames, kernel)
-DERIVATIVE_STUDY = (
-    ("Baseline", 0.0, False, "central"),
-    ("Sobel", 0.0, False, "sobel"),
-    ("Frame average", 0.0, True, "central"),
-    ("Blur σ = 0.5", 0.5, False, "central"),
-    ("Frame average + Sobel", 0.0, True, "sobel"),
-    ("Blur σ = 0.5 + frame average + Sobel", 0.5, True, "sobel"),
-    ("Blur σ = 1 + frame average + Sobel", 1.0, True, "sobel"),
-)

@@ -7,13 +7,12 @@ from .config import THRESHOLD
 from .derivatives import image_derivatives
 
 
-def optical_flow(I1, I2, windowSize, threshold=THRESHOLD, deriv_opts=None):
+def optical_flow(I1, I2, windowSize, threshold=THRESHOLD):
     """[u, v] = optical_flow(I1, I2, windowSize), windowSize = (width, height).
 
     u, v are NaN where the smallest eigenvalue of A^T A is below the threshold.
-    deriv_opts optionally overrides the image_derivatives settings.
     """
-    Ix, Iy, It = image_derivatives(I1, I2, **(deriv_opts or {}))
+    Ix, Iy, It = image_derivatives(I1, I2)
     w, h = windowSize
 
     # Window sums at every pixel (box filter x area; zero padding, so border windows sum only in-image pixels)
